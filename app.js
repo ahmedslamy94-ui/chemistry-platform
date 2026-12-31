@@ -1,0 +1,660 @@
+// منطق المنصة: التنقل والاختبارات والتقدم وواجهة الفهرس
+    // ثوابت محسوبة من البيانات بدلاً من أرقام ثابتة في الكود
+    const PASS_MARK = 5;
+    const TOTAL_QUESTIONS = CHAPTERS.reduce((sum, c) => sum + c.quiz.length, 0);
+    const toArNum = n => String(n).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);
+
+    let activeChapterId = 1;
+    let currentView = 'summary';
+    let userAnswers = {};
+    let savedScores = JSON.parse(localStorage.getItem('chem_platform_scores_1447') || '{}');
+    let currentFontSize = parseInt(localStorage.getItem('chem_platform_font') || '16', 10);
+
+    function enterPlatform() {
+      const welcome = document.getElementById('welcomeOverlay');
+      if (!welcome) return;
+      welcome.classList.add('opacity-0', 'pointer-events-none');
+      setTimeout(() => {
+        welcome.classList.add('hidden');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }, 350);
+    }
+
+    function showWelcomeScreen() {
+      closeModal('studentGuideModal');
+      closeModal('glossaryModal');
+      const welcome = document.getElementById('welcomeOverlay');
+      if (!welcome) return;
+      welcome.classList.remove('hidden');
+      requestAnimationFrame(() => {
+        welcome.classList.remove('opacity-0', 'pointer-events-none');
+      });
+    }
+
+    // العودة الفورية إلى الرئيسية عند النقر على شعار المنصة أو اسم المنصة أو زر "الرئيسي"
+    function goToMainHome() {
+      enterPlatform();
+      closeModal('studentGuideModal');
+      closeModal('glossaryModal');
+      const searchInput = document.getElementById('indexSearchInput');
+      const filterSelect = document.getElementById('indexChapterFilter');
+      if (searchInput) searchInput.value = '';
+      if (filterSelect) filterSelect.value = 'all';
+      renderOfficialIndex();
+      activeChapterId = 1;
+      currentView = 'summary';
+      const ch = CHAPTERS.find(c => c.id === 1);
+      applyChapterTheme(ch);
+      renderChapterCards();
+      switchView('summary');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      showToast('🏠 تم الانتقال إلى الواجهة الرئيسية لـ منصة الكيمياء');
+    }
+
+    function applyChapterTheme(ch) {
+      if (!ch || !ch.theme) return;
+      const isDark = document.documentElement.classList.contains('dark');
+      const root = document.documentElement.style;
+      root.setProperty('--accent', ch.theme.primary);
+      root.setProperty('--accent-2', ch.theme.secondary);
+      root.setProperty('--accent-soft', isDark ? ch.theme.softDark : ch.theme.soft);
+      root.setProperty('--accent-border', ch.theme.border);
+      root.setProperty('--accent-glow', ch.theme.glow);
+      root.setProperty('--accent-text', isDark ? ch.theme.textDark : ch.theme.text);
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => t.classList.add('hidden'), 3200);
+    }
+
+    function openModal(id) {
+      document.getElementById(id).classList.remove('hidden');
+      if (id === 'glossaryModal') renderGlossary();
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.add('hidden');
+    }
+
+    function changeFontSize(delta) {
+      currentFontSize = Math.min(20, Math.max(13, currentFontSize + delta));
+      document.documentElement.style.setProperty('--base-font-size', currentFontSize + 'px');
+      localStorage.setItem('chem_platform_font', currentFontSize);
+      showToast(`🔠 حجم الخط: ${currentFontSize}px`);
+    }
+
+    function toggleDarkMode() {
+      const isDark = document.documentElement.classList.toggle('dark');
+      localStorage.setItem('chem_platform_dark', isDark ? '1' : '0');
+      document.getElementById('themeToggleBtn').textContent = isDark ? '☀️ نهاري' : '🌙 ليلي';
+      const ch = CHAPTERS.find(c => c.id === activeChapterId);
+      applyChapterTheme(ch);
+      renderChapterCards();
+    }
+
+    function shareViaWhatsApp(includeScore = false) {
+      const passedCount = Object.values(savedScores).filter(s => s >= 5).length;
+      const totalPts = Object.values(savedScores).reduce((a, b) => a + b, 0);
+      let msg = `🧪 منصة الكيمياء — مقرر كيمياء ١ (مادة تعليمية غير رسمية)\nإعداد وإشراف: أ. أحمد سلامي\n`;
+      if (includeScore) {
+        msg += `✅ سجل إنجازي في منصة الكيمياء:\n• الفصول المجتازة: ${passedCount} من 5\n• مجموع الدرجات: ${totalPts} من ${TOTAL_QUESTIONS}\n`;
+      }
+      msg += `🔗 رابط المنصة: ${window.location.href}`;
+
+      const temp = document.createElement('textarea');
+      temp.value = msg;
+      document.body.appendChild(temp);
+      temp.select();
+      document.execCommand('copy');
+      document.body.removeChild(temp);
+
+      showToast('📋 تم نسخ الرسالة! جاري فتح واتساب للمشاركة...');
+      window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank', 'noopener');
+    }
+
+    function updateOverallProgress() {
+      const passedCount = Object.values(savedScores).filter(s => s >= PASS_MARK).length;
+      const totalPts = Object.values(savedScores).reduce((a, b) => a + b, 0);
+      const percent = Math.round((passedCount / CHAPTERS.length) * 100);
+      document.getElementById('overallPercent').textContent = `${percent}%`;
+      document.getElementById('overallBar').style.width = `${percent}%`;
+      document.getElementById('overallStats').textContent = `الفصول المجتازة: ${passedCount} من ${CHAPTERS.length}`;
+      document.getElementById('totalPointsStat').textContent = `مجموع الدرجات: ${toArNum(totalPts)} / ${toArNum(TOTAL_QUESTIONS)}`;
+    }
+
+    function renderChapterCards() {
+      const grid = document.getElementById('chapterCardsGrid');
+      const isDark = document.documentElement.classList.contains('dark');
+      grid.innerHTML = CHAPTERS.map(ch => {
+        const isActive = ch.id === activeChapterId;
+        const score = savedScores[ch.id];
+        const cardStyle = isActive
+          ? `background: linear-gradient(135deg, ${ch.theme.primary}, ${ch.theme.secondary}); border-color: ${ch.theme.primary}; color: #ffffff;`
+          : `border-top: 3px solid ${ch.theme.primary};`;
+        const subIconStyle = isActive
+          ? `background: rgba(255,255,255,0.22); border: 1.5px solid rgba(255,255,255,0.45); color: #fff;`
+          : `background: ${isDark ? ch.theme.softDark : ch.theme.soft}; border: 1.5px solid ${ch.theme.border}; color: ${isDark ? ch.theme.textDark : ch.theme.text};`;
+
+        return `
+          <button onclick="selectChapter(${ch.id})"
+            style="${cardStyle}"
+            class="btn-3d text-right p-3.5 rounded-2xl border flex flex-col justify-between transition ${isActive ? 'shadow-lg' : 'surface-card'}">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-2">
+                <span style="${subIconStyle}" class="w-[42px] h-[42px] rounded-xl inline-flex items-center justify-center text-lg font-extrabold shrink-0">
+                  ${ch.icon}
+                </span>
+                <div class="text-left">
+                  <span style="${isActive ? 'color:#fef08a' : `color:${isDark ? ch.theme.textDark : ch.theme.text}`}" class="block text-xs font-bold">${ch.numText}</span>
+                  <span class="text-[11px] font-semibold ${isActive ? 'text-white/90' : 'text-muted-dyn'}">${ch.pages}</span>
+                </div>
+              </div>
+              <h4 class="font-bold text-sm leading-snug font-sub-heading">${ch.title}</h4>
+              <span class="inline-block mt-1 text-[10px] font-semibold px-2 py-0.5 rounded-md ${isActive ? 'bg-black/20 text-white' : 'surface-subtle text-muted-dyn'}">
+                🎨 ${ch.themeName}
+              </span>
+            </div>
+            <div class="mt-2.5 pt-2 border-t ${isActive ? 'border-white/25' : 'border-slate-200/70 dark:border-slate-700'} flex items-center justify-between text-[11px]">
+              <span class="flex items-center gap-1.5">
+                <span class="icon-tier-detail !w-5 !h-5 !min-w-[20px] !text-[10px] ${isActive ? '!bg-white/20 !text-white !border-white/30' : ''}">📄</span>
+                ${ch.lessons.length} دروس
+              </span>
+              <span class="font-bold ${isActive ? 'text-amber-200' : (score !== undefined ? 'ch-dyn-text' : 'text-muted-dyn')}">
+                ${score !== undefined ? `النتيجة: ${toArNum(score)}/${toArNum(ch.quiz.length)} ✓` : 'ابدأ الآن'}
+              </span>
+            </div>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function renderOfficialIndex() {
+      const q = (document.getElementById('indexSearchInput').value || '').trim().toLowerCase();
+      const filter = document.getElementById('indexChapterFilter').value;
+      const container = document.getElementById('officialIndexTableContainer');
+
+      const filtered = OFFICIAL_INDEX_ROWS.filter(row => {
+        const matchGroup = filter === 'all' || row.group === filter;
+        const matchQuery = !q || row.title.toLowerCase().includes(q) || row.section.toLowerCase().includes(q) || row.page.toLowerCase().includes(q);
+        return matchGroup && matchQuery;
+      });
+
+      if (filtered.length === 0) {
+        container.innerHTML = `<div class="p-4 text-center text-xs text-muted-dyn">لا توجد نتائج مطابقة لبحثك في الفهرس.</div>`;
+        return;
+      }
+
+      container.innerHTML = `
+        <table class="w-full text-right text-xs">
+          <thead class="bg-sky-900 text-white sticky top-0">
+            <tr>
+              <th class="p-2.5">القسم / الفصل</th>
+              <th class="p-2.5">عنوان الدرس / المحتوى</th>
+              <th class="p-2.5">الصفحة</th>
+              <th class="p-2.5 text-center">الانتقال</th>
+            </tr>
+          </thead>
+          <tbody class="surface-card divide-y divide-slate-200 dark:divide-slate-700">
+            ${filtered.map(row => `
+              <tr class="hover:bg-sky-500/10 transition">
+                <td class="p-2.5 font-semibold text-muted-dyn">${row.section}</td>
+                <td class="p-2.5 font-bold font-sub-heading">${row.title}</td>
+                <td class="p-2.5 font-semibold text-sky-700 dark:text-cyan-300 whitespace-nowrap">${row.page}</td>
+                <td class="p-2.5 text-center">
+                  <button onclick="OFFICIAL_INDEX_ROWS[${OFFICIAL_INDEX_ROWS.indexOf(row)}].action()" class="px-3 py-1 rounded-lg bg-sky-700 hover:bg-sky-800 text-white font-semibold">
+                    فتح ↗
+                  </button>
+                </td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      `;
+    }
+
+    function renderGlossary() {
+      const q = (document.getElementById('glossarySearchInput').value || '').trim().toLowerCase();
+      const list = document.getElementById('glossaryList');
+      const filtered = GLOSSARY_TERMS.filter(item => !q || item.term.toLowerCase().includes(q) || item.def.toLowerCase().includes(q));
+      list.innerHTML = filtered.map(item => `
+        <div class="p-3 rounded-2xl surface-subtle border flex items-start gap-2.5">
+          <span class="icon-tier-detail shrink-0 mt-0.5">📌</span>
+          <div>
+            <h5 class="font-bold text-indigo-700 dark:text-indigo-300 font-sub-heading">${item.term}</h5>
+            <p class="mt-1 text-muted-dyn leading-relaxed">${item.def}</p>
+          </div>
+        </div>
+      `).join('') || `<p class="text-center text-muted-dyn col-span-2 py-4">لا توجد مصطلحات مطابقة.</p>`;
+    }
+
+    function selectChapter(id) {
+      activeChapterId = id;
+      renderScrollRail();
+      const ch = CHAPTERS.find(c => c.id === id);
+      applyChapterTheme(ch);
+      renderChapterCards();
+      renderActiveChapter();
+      document.getElementById('activeChapterSection').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function jumpToLesson(chId, lessonId) {
+      activeChapterId = chId;
+      const ch = CHAPTERS.find(c => c.id === chId);
+      applyChapterTheme(ch);
+      currentView = 'summary';
+      switchView('summary');
+      renderChapterCards();
+      renderActiveChapter();
+      setTimeout(() => {
+        const el = document.getElementById(`lesson-card-${lessonId}`);
+        if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }, 100);
+    }
+
+    function navigateChapter(delta) {
+      const next = activeChapterId + delta;
+      if (next >= 1 && next <= CHAPTERS.length) selectChapter(next);
+    }
+
+    function switchView(view) {
+      currentView = view;
+      const btnSum = document.getElementById('btnViewSummary');
+      const btnQuiz = document.getElementById('btnViewQuiz');
+      if (view === 'summary') {
+        btnSum.className = "px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition ch-dyn-bg shadow font-sub-heading";
+        btnQuiz.className = "px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition text-muted-dyn font-sub-heading";
+      } else {
+        btnQuiz.className = "px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition ch-dyn-bg shadow font-sub-heading";
+        btnSum.className = "px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition text-muted-dyn font-sub-heading";
+      }
+      renderActiveChapter();
+    }
+
+    function renderActiveChapter() {
+      const ch = CHAPTERS.find(c => c.id === activeChapterId);
+      if (!ch) return;
+      applyChapterTheme(ch);
+
+      const primaryIconEl = document.getElementById('chPrimaryIcon');
+      primaryIconEl.innerHTML = `
+        <span class="text-2xl">${ch.icon}</span>
+        <span class="absolute -bottom-1.5 -left-1.5 px-1.5 py-0.5 text-[9px] font-bold rounded-md bg-slate-900 text-white border border-white/40 shadow">فصل ${ch.id}</span>
+      `;
+
+      document.getElementById('chBadge').textContent = `${ch.numText} • ${ch.themeName}`;
+      document.getElementById('btnViewQuiz').textContent = `✍️ التدريبات التفاعلية (${toArNum(ch.quiz.length)} أسئلة)`;
+      document.getElementById('chPages').textContent = `صفحات الفصل: ${ch.pages}`;
+      document.getElementById('chMetaPages').textContent = `دليل المراجعة (${ch.reviewPage}) • التقويم (${ch.assessmentPage}) • اختبار مقنن (${ch.testPage})`;
+      const score = savedScores[ch.id];
+      document.getElementById('chScoreBadge').textContent = score !== undefined ? `أعلى درجة محفوظة: ${toArNum(score)} / ${toArNum(ch.quiz.length)}` : 'لم يُختبر بعد';
+      document.getElementById('chTitle').textContent = ch.title;
+      document.getElementById('chBigIdea').textContent = ch.bigIdea;
+
+      document.getElementById('btnPrevChapter').disabled = (ch.id === 1);
+      document.getElementById('btnNextChapter').disabled = (ch.id === CHAPTERS.length);
+      document.getElementById('footerChapterIndicator').textContent = `${ch.numText} من ${CHAPTERS.length}: ${ch.title} (${ch.pages})`;
+
+      const jumpBar = document.getElementById('lessonJumpBar');
+      jumpBar.innerHTML = `<span class="text-xs font-bold text-muted-dyn flex items-center gap-1.5"><span class="icon-tier-detail">🧭</span> دروس ${ch.numText}:</span>` + ch.lessons.map(l => `
+        <button onclick="jumpToLesson(${ch.id}, '${l.id}')" class="px-3 py-1.5 rounded-xl surface-subtle border text-xs font-semibold transition flex items-center gap-1.5 hover:opacity-90">
+          <span class="icon-tier-detail !w-6 !h-6 !min-w-[24px] !text-[10px] font-bold ch-dyn-soft ch-dyn-text">${l.code}</span>
+          <span>${l.title}</span>
+          <span class="ch-dyn-text">(${l.page})</span>
+        </button>
+      `).join('');
+
+      const container = document.getElementById('chapterContentContainer');
+
+      if (currentView === 'summary') {
+        container.innerHTML = `
+          <div class="space-y-5">
+            ${ch.lessons.map(lesson => `
+              <article id="lesson-card-${lesson.id}" class="p-4 sm:p-6 rounded-2xl surface-card border shadow-sm space-y-3.5">
+                <div class="flex flex-wrap items-center justify-between gap-2.5 pb-3 border-b border-slate-200/80 dark:border-slate-700">
+                  <div class="flex items-center gap-3">
+                    <div class="icon-tier-sub text-sm font-extrabold font-sub-heading">
+                      ${lesson.code}
+                    </div>
+                    <div>
+                      <span class="text-[11px] font-bold ch-dyn-text block">الدرس ${lesson.code}</span>
+                      <h3 class="text-lg sm:text-xl font-bold font-sub-heading">${lesson.title}</h3>
+                    </div>
+                  </div>
+                  <span class="px-3 py-1 rounded-xl ch-dyn-soft border text-xs font-bold ch-dyn-text flex items-center gap-1.5">
+                    <span class="icon-tier-detail !w-6 !h-6 !min-w-[24px]">📖</span>
+                    <span>الكتاب: ${lesson.page}</span>
+                  </span>
+                </div>
+
+                <div class="p-3 rounded-xl ch-dyn-soft border-r-4 ch-dyn-border-r text-xs font-semibold flex items-center gap-2.5">
+                  <span class="icon-tier-detail shrink-0">💡</span>
+                  <span>${lesson.mainIdea}</span>
+                </div>
+
+                <div class="flex items-center gap-1.5 flex-wrap text-[11px]">
+                  <span class="icon-tier-detail shrink-0">🏷️</span>
+                  <span class="font-bold text-muted-dyn">المفردات الجديدة:</span>
+                  ${lesson.vocab.map(v => `<span class="px-2.5 py-0.5 rounded-full surface-subtle border font-semibold">${v}</span>`).join('')}
+                </div>
+
+                ${lesson.content}
+              </article>
+            `).join('')}
+
+            <div class="p-4 sm:p-5 rounded-2xl ch-dyn-bg flex flex-col sm:flex-row items-center justify-between gap-3 no-print shadow-lg">
+              <div class="flex items-center gap-3.5">
+                <div class="icon-tier-primary shrink-0 !bg-white/20 !border-white/40 !shadow-none">
+                  <span class="text-2xl">✍️</span>
+                  <span class="absolute -bottom-1.5 -left-1.5 px-1.5 py-0.5 text-[9px] font-bold rounded-md bg-slate-900 text-white border border-white/40 shadow">تقويم</span>
+                </div>
+                <div>
+                  <h4 class="font-extrabold text-base font-primary-heading">مستعد لاختبار فهمك في ${ch.numText}: ${ch.title}؟</h4>
+                  <p class="text-xs text-white/90 mt-0.5">يتضمن الاختبار ${toArNum(ch.quiz.length)} أسئلة شاملة لجميع دروس الفصل مع التصحيح الفوري ورقم الصفحة في الكتاب.</p>
+                </div>
+              </div>
+              <button onclick="switchView('quiz')" class="btn-3d px-5 py-2.5 rounded-xl bg-white text-slate-900 font-bold text-xs sm:text-sm shrink-0 font-sub-heading">
+                بدء التدريبات التفاعلية ✍️
+              </button>
+            </div>
+          </div>
+        `;
+      } else {
+        renderQuiz(ch, container);
+      }
+    }
+
+    function renderQuiz(ch, container) {
+      if (!userAnswers[ch.id]) userAnswers[ch.id] = {};
+      const chAnswers = userAnswers[ch.id];
+      const submitted = chAnswers._submitted === true;
+
+      let correctCount = 0;
+      if (submitted) {
+        ch.quiz.forEach((item, idx) => {
+          if (chAnswers[idx] === item.ans) correctCount++;
+        });
+      }
+
+      container.innerHTML = `
+        <div class="space-y-4">
+          ${submitted ? `
+            <div class="p-4 sm:p-5 rounded-2xl ${correctCount >= PASS_MARK ? 'ch-dyn-soft' : 'bg-amber-500/15 border-amber-500/40'} border flex flex-col sm:flex-row items-center justify-between gap-3">
+              <div>
+                <h4 class="text-lg font-extrabold font-primary-heading">نتيجتك في ${ch.numText} (${ch.title}): ${toArNum(correctCount)} من ${toArNum(ch.quiz.length)}</h4>
+                <p class="text-xs sm:text-sm text-muted-dyn mt-0.5">${correctCount >= PASS_MARK ? 'ممتاز! تم حفظ اجتيازك للفصل في سجل الإنجاز.' : 'راجع التوضيح العلمي أسفل كل سؤال وأعد المحاولة لتحقيق درجة أعلى.'}</p>
+              </div>
+              <div class="flex items-center gap-2">
+                <button onclick="shareViaWhatsApp(true)" class="px-4 py-2 rounded-xl ch-dyn-bg text-xs font-bold">📲 مشاركة نتيجتي</button>
+                <button onclick="retakeQuiz(${ch.id})" class="px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold">🔄 إعادة الاختبار</button>
+              </div>
+            </div>
+          ` : ''}
+
+          ${ch.quiz.map((item, qIdx) => {
+            const picked = chAnswers[qIdx];
+            return `
+              <div id="quiz-q-${ch.id}-${qIdx}" class="p-4 sm:p-5 rounded-2xl surface-card border shadow-sm space-y-3">
+                <div class="font-bold text-sm sm:text-base flex items-center gap-2.5 font-sub-heading">
+                  <span class="icon-tier-sub text-xs font-extrabold shrink-0">س${qIdx + 1}</span>
+                  <span>${item.q}</span>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  ${item.opts.map((opt, oIdx) => {
+                    let btnStyle = "surface-subtle border";
+                    if (!submitted && picked === oIdx) {
+                      btnStyle = "ch-dyn-bg font-bold shadow";
+                    } else if (submitted) {
+                      if (oIdx === item.ans) {
+                        btnStyle = "bg-emerald-600 text-white border-emerald-600 font-bold";
+                      } else if (picked === oIdx && picked !== item.ans) {
+                        btnStyle = "bg-rose-600 text-white border-rose-600 font-bold";
+                      } else {
+                        btnStyle = "surface-subtle border opacity-55";
+                      }
+                    }
+                    return `
+                      <button ${submitted ? 'disabled' : ''} onclick="pickOption(${ch.id}, ${qIdx}, ${oIdx})"
+                        class="text-right p-3 rounded-xl text-xs sm:text-sm transition flex items-center gap-2.5 ${btnStyle}">
+                        <span class="w-6 h-6 rounded-full border border-current flex items-center justify-center text-xs font-bold shrink-0">${['أ','ب','ج','د'][oIdx]}</span>
+                        <span>${opt}</span>
+                      </button>
+                    `;
+                  }).join('')}
+                </div>
+                ${submitted ? `
+                  <div class="p-3 rounded-xl surface-subtle text-xs border-r-4 ${picked === item.ans ? 'border-r-emerald-600' : 'border-r-rose-600'} flex items-center gap-2.5">
+                    <span class="icon-tier-detail shrink-0">💡</span>
+                    <span><b>التوضيح العلمي ومرجع الكتاب:</b> ${item.exp}</span>
+                  </div>
+                ` : ''}
+              </div>
+            `;
+          }).join('')}
+
+          ${!submitted ? `
+            <div class="flex justify-end pt-2">
+              <button onclick="submitQuiz(${ch.id})" class="btn-3d px-6 py-3 rounded-2xl ch-dyn-bg font-extrabold text-sm shadow-lg font-primary-heading">
+                ✅ اعتماد الإجابات وعرض الدرجة
+              </button>
+            </div>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    function pickOption(chId, qIdx, oIdx) {
+      if (!userAnswers[chId]) userAnswers[chId] = {};
+      userAnswers[chId][qIdx] = oIdx;
+      renderActiveChapter();
+    }
+
+    function submitQuiz(chId) {
+      const ch = CHAPTERS.find(c => c.id === chId);
+      const ansObj = userAnswers[chId] || {};
+      const answeredCount = Object.keys(ansObj).filter(k => k !== '_submitted').length;
+      if (answeredCount < ch.quiz.length) {
+        showToast(`⚠️ يرجى الإجابة على جميع الأسئلة (${answeredCount} من ${ch.quiz.length})`);
+        return;
+      }
+      ansObj._submitted = true;
+      let score = 0;
+      ch.quiz.forEach((q, idx) => { if (ansObj[idx] === q.ans) score++; });
+      if (savedScores[chId] === undefined || score > savedScores[chId]) {
+        savedScores[chId] = score;
+        localStorage.setItem('chem_platform_scores_1447', JSON.stringify(savedScores));
+      }
+      updateOverallProgress();
+      renderChapterCards();
+      renderActiveChapter();
+      showToast(`🎉 تم التصحيح! حصلت على ${score} من ${ch.quiz.length}`);
+    }
+
+    function retakeQuiz(chId) {
+      userAnswers[chId] = {};
+      renderActiveChapter();
+    }
+
+    function resetAllProgress() {
+      savedScores = {};
+      userAnswers = {};
+      localStorage.removeItem('chem_platform_scores_1447');
+      updateOverallProgress();
+      renderChapterCards();
+      renderActiveChapter();
+      showToast('🔄 تم إعادة ضبط سجل الدرجات والتقدم.');
+    }
+
+    function openVideo(id) {
+      const v = LESSON_VIDEOS.find(x => x.id === id);
+      if (!v) return;
+      const modal = document.getElementById('videoModal');
+      const player = document.getElementById('videoPlayer');
+      document.getElementById('videoTitle').textContent = v.title;
+      player.src = v.src;
+      modal.classList.remove('hidden');
+      player.load();
+      player.play().catch(() => {});
+    }
+
+    function closeVideo() {
+      const player = document.getElementById('videoPlayer');
+      player.pause();
+      player.removeAttribute('src');
+      player.load();
+      document.getElementById('videoModal').classList.add('hidden');
+    }
+
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape' && !document.getElementById('videoModal').classList.contains('hidden')) closeVideo();
+    });
+
+    function goFromWelcome(action) {
+      if (document.activeElement) document.activeElement.blur();
+      enterPlatform();
+      setTimeout(action, 420);
+    }
+
+    function openChapterFromWelcome(id) {
+      goFromWelcome(() => selectChapter(id));
+    }
+
+    function openQuizFromWelcome(chId, qIdx) {
+      goFromWelcome(() => {
+        selectChapter(chId);
+        switchView('quiz');
+        setTimeout(() => {
+          const el = document.getElementById(`quiz-q-${chId}-${qIdx}`);
+          if (!el) return;
+          el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          el.classList.add('q-flash');
+          setTimeout(() => el.classList.remove('q-flash'), 1600);
+        }, 150);
+      });
+    }
+
+    function buildWelcomeLists() {
+      const ar = n => String(n).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);
+      const fill = (id, groups) => {
+        const host = document.getElementById(id);
+        if (!host) return;
+        host.textContent = '';
+        groups.forEach(g => {
+          const head = document.createElement('p');
+          head.className = 'cap-head';
+          const label = document.createElement('span');
+          label.textContent = g.head;
+          const count = document.createElement('span');
+          count.className = 'cap-count';
+          count.textContent = ar(g.items.length);
+          head.append(label, count);
+          host.appendChild(head);
+          const ul = document.createElement('ul');
+          ul.className = 'cap-list';
+          g.items.forEach(it => {
+            const li = document.createElement('li');
+            if (it.action) {
+              li.setAttribute('role', 'button');
+              li.tabIndex = 0;
+              li.classList.add('is-action');
+              li.addEventListener('click', () => it.action());
+              li.addEventListener('keydown', e => {
+                if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); it.action(); }
+              });
+            }
+            const tag = document.createElement('span');
+            tag.className = 'cap-tag';
+            tag.textContent = it.tag;
+            const text = document.createElement('span');
+            text.textContent = it.text;
+            li.append(tag, text);
+            if (it.play) {
+              const pb = document.createElement('button');
+              pb.type = 'button';
+              pb.className = 'vid-btn';
+              pb.setAttribute('aria-label', 'تشغيل فيديو هذا الفصل');
+              pb.textContent = '▶';
+              pb.addEventListener('click', e => { e.stopPropagation(); openVideo(it.play); });
+              li.appendChild(pb);
+            }
+            if (it.meta) {
+              const meta = document.createElement('span');
+              meta.className = 'cap-meta';
+              meta.textContent = it.meta;
+              li.appendChild(meta);
+            }
+            ul.appendChild(li);
+          });
+          host.appendChild(ul);
+        });
+      };
+      fill('popChapters', [{
+        head: 'الفصول الخمسة',
+        items: CHAPTERS.map(c => ({ tag: ar(c.id), text: c.title, meta: c.pages, play: 'ch' + c.id, action: () => openChapterFromWelcome(c.id) }))
+      }]);
+      fill('popLessons', CHAPTERS.map(c => ({
+        head: `الفصل ${ar(c.id)}: ${c.title}`,
+        items: c.lessons.map((l, i) => ({ tag: ar(`${c.id}-${i + 1}`), text: l.title, action: () => goFromWelcome(() => jumpToLesson(c.id, `${c.id}-${i + 1}`)) }))
+      })));
+      let n = 0;
+      fill('popQuiz', CHAPTERS.map(c => ({
+        head: `الفصل ${ar(c.id)}: ${c.title}`,
+        items: c.quiz.map((item, qIdx) => ({ tag: ar(++n), text: item.q, action: () => openQuizFromWelcome(c.id, qIdx) }))
+      })));
+      const sections = [];
+      OFFICIAL_INDEX_ROWS.forEach(r => {
+        let sec = sections.find(x => x.head === r.section);
+        if (!sec) { sec = { head: r.section, items: [] }; sections.push(sec); }
+        sec.items.push({ tag: '•', text: r.title, meta: r.page, action: () => goFromWelcome(r.action) });
+      });
+      fill('popIndex', sections);
+      fill('popLibrary', [{
+        head: 'مكتبة الفيديو',
+        items: LESSON_VIDEOS.map((v, i) => ({ tag: ar(i + 1), text: v.title, action: () => openVideo(v.id) }))
+      }]);
+    }
+
+    function renderScrollRail() {
+      const rail = document.getElementById('scrollRail');
+      if (!rail) return;
+      rail.innerHTML = `
+        <div class="scroll-rail-track"><i id="scrollRailFill"></i></div>
+        ${CHAPTERS.map(ch => `
+          <button type="button" class="scroll-rail-dot ${ch.id === activeChapterId ? 'on' : ''}"
+            style="--sq:${ch.theme.primary}" aria-label="${ch.title}" aria-current="${ch.id === activeChapterId ? 'true' : 'false'}"
+            onclick="selectChapter(${ch.id}); document.getElementById('chapterCardsGrid').scrollIntoView({behavior:'smooth', block:'start'})">
+            <span class="scroll-rail-label">${ch.numText}: ${ch.title}</span>
+          </button>
+        `).join('')}
+      `;
+      updateScrollRailFill();
+    }
+
+    function updateScrollRailFill() {
+      const fill = document.getElementById('scrollRailFill');
+      if (!fill) return;
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      const ratio = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
+      fill.style.height = (ratio * 100).toFixed(1) + '%';
+    }
+
+    window.addEventListener('scroll', updateScrollRailFill, { passive: true });
+
+    window.addEventListener('DOMContentLoaded', () => {
+      document.documentElement.style.setProperty('--base-font-size', currentFontSize + 'px');
+      if (localStorage.getItem('chem_platform_dark') === '1') {
+        document.documentElement.classList.add('dark');
+        document.getElementById('themeToggleBtn').textContent = '☀️ نهاري';
+      }
+      const initialCh = CHAPTERS.find(c => c.id === activeChapterId);
+      applyChapterTheme(initialCh);
+      updateOverallProgress();
+      renderChapterCards();
+      renderOfficialIndex();
+      buildWelcomeLists();
+      renderScrollRail();
+      renderActiveChapter();
+    });

@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="منصة الكيمياء — مقرر كيمياء ١ (نظام المسارات، السنة الأولى المشتركة): ملخصات الدروس والقوانين والأمثلة المحلولة وتدريبات تفاعلية." />
+  <title>منصة الكيمياء - مقرر كيمياء ١ | أ. أحمد سلامي</title>
+  <meta name="claude:search" content="منصة تفاعلية عربية لمقرر كيمياء ١ للسنة الأولى المشتركة، تضم خمسة فصول وملخصات ودروسًا وأربعين سؤالًا تفاعليًا مع تصحيح فوري وفهرس كامل ومكتبة فيديو للوحدات. تُعرض بتصميم زجاجي داكن. تُعرف أيضًا بمنصة الكيمياء وبمراجعة كيمياء ١ للاختبار النهائي.">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <!-- نظام الخطوط العربية الثلاثي: Noto Kufi Arabic للعناوين الرئيسية + Cairo للعناوين الفرعية + IBM Plex Sans Arabic للتفاصيل والنصوص والمعادلات -->
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Noto+Kufi+Arabic:wght@700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- ترويسة الطباعة الرسمية -->
+  <div class="print-only-header max-w-7xl mx-auto w-full px-6 pt-4">
+    <div class="flex items-center justify-between">
+      <div>
+        <h1 class="text-2xl font-extrabold text-sky-900 font-primary-heading">منصة الكيمياء — مقرر كيمياء ١</h1>
+        <p class="text-sm text-slate-700">نظام المسارات • مادة تعليمية غير رسمية (١٤٤٧هـ / ٢٠٢٥م)</p>
+      </div>
+      <div class="text-left text-sm font-bold text-slate-800">
+        <p>إعداد وإشراف: أ. أحمد سلامي</p>
+        <p class="text-xs text-slate-500">ملخصات الدروس والتدريبات التفاعلية</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       واجهة الدخول الرئيسية (بعلامة المنصة الزجاجية)
+       ===================================================================== -->
+  <section id="welcomeOverlay" class="welcome-stage fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 overflow-y-auto no-print transition-opacity duration-500">
+    <div class="glass-panel rounded-[2rem] max-w-4xl w-full p-5 sm:p-9 text-center space-y-6 border-2 border-sky-500/30 shadow-2xl relative my-auto">
+      <!-- شريط علوي بألوان الفصول الخمسة -->
+      <div class="absolute top-0 inset-x-0 h-2 flex rounded-t-[2rem] overflow-hidden">
+        <span class="flex-1 bg-sky-600"></span>
+        <span class="flex-1 bg-emerald-600"></span>
+        <span class="flex-1 bg-violet-600"></span>
+        <span class="flex-1 bg-amber-600"></span>
+        <span class="flex-1 bg-rose-600"></span>
+      </div>
+
+      <!-- شعار منصة الكيمياء القابل للنقر للدخول المباشر -->
+      <div class="flex flex-col items-center space-y-3 pt-1">
+        <button onclick="enterPlatform()" title="انقر للدخول إلى منصة الكيمياء"
+          class="flask-glass group w-24 h-24 rounded-3xl flex items-center justify-center animate-float-slow hover:scale-105 transition">
+          <svg class="w-14 h-14" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 3h6m-5 0v5.5L5.2 16.8A2 2 0 006.9 20h10.2a2 2 0 001.7-3.2L14 8.5V3m-5 9h6" />
+          </svg>
+        </button>
+
+        <div class="space-y-2">
+          <h1 onclick="enterPlatform()" class="cursor-pointer text-3xl sm:text-5xl font-black text-sky-950 dark:text-white font-primary-heading tracking-tight hover:text-sky-700 dark:hover:text-cyan-300 transition">
+            منصة الكيمياء
+          </h1>
+          <p class="text-base sm:text-xl font-bold text-sky-800 dark:text-cyan-300 font-sub-heading">
+            مقرر كيمياء ١ — نظام المسارات • السنة الأولى المشتركة • طبعة ١٤٤٧هـ / ٢٠٢٥م
+          </p>
+          <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-2xl surface-subtle border text-xs sm:text-sm font-bold">
+            <span>👨‍🏫 إعداد وإشراف:</span>
+            <span class="text-sky-700 dark:text-cyan-300">أ. أحمد سلامي</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- شريط متحرك (من المزج: الشريط المرح) -->
+      <div class="welcome-ticker" aria-hidden="true">
+        <div class="welcome-ticker-track">
+          <span>مرحباً بك في منصة الكيمياء ★ ٥ فصول ★ ٤٠ سؤالاً تفاعلياً ★ فهرس كامل ★</span>
+          <span>مرحباً بك في منصة الكيمياء ★ ٥ فصول ★ ٤٠ سؤالاً تفاعلياً ★ فهرس كامل ★</span>
+        </div>
+      </div>
+
+      <!-- أيقونات الفصول الخمسة الملونة: تنبثق عند الإشارة باسم الفصل -->
+      <div class="chap-row" role="group" aria-label="الفصول الخمسة">
+        <button type="button" class="chap-sq" style="--sq:#0284c7" onclick="openChapterFromWelcome(1)" aria-label="الفصل الأول: مقدمة في علم الكيمياء">
+          <span class="chap-play" role="button" tabindex="0" aria-label="تشغيل فيديو الوحدة 1" onclick="event.stopPropagation();openVideo('ch1')" onkeydown="if(event.key==='Enter'){event.stopPropagation();openVideo('ch1')}">▶</span><span class="chap-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5.5c1.8-1.1 4.2-1.5 8 0v13c-3.8-1.5-6.2-1.1-8 0zM20 5.5c-1.8-1.1-4.2-1.5-8 0v13c3.8-1.5 6.2-1.1 8 0z"/></svg></span><span class="chap-pop"><b>الفصل ١</b><span class="chap-name">مقدمة في علم الكيمياء</span><small>ص ١٢ – ٤١</small></span>
+        </button>
+        <button type="button" class="chap-sq" style="--sq:#059669" onclick="openChapterFromWelcome(2)" aria-label="الفصل الثاني: المادة، الخواص والتغيرات">
+          <span class="chap-play" role="button" tabindex="0" aria-label="تشغيل فيديو الوحدة 2" onclick="event.stopPropagation();openVideo('ch2')" onkeydown="if(event.key==='Enter'){event.stopPropagation();openVideo('ch2')}">▶</span><span class="chap-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3.5c3.5 4.6 5.5 7.6 5.5 10.3a5.5 5.5 0 01-11 0c0-2.7 2-5.7 5.5-10.3z"/><path d="M9.2 14.2a2.9 2.9 0 002.8 2.6"/></svg></span><span class="chap-pop"><b>الفصل ٢</b><span class="chap-name">المادة، الخواص والتغيرات</span><small>ص ٤٢ – ٧٣</small></span>
+        </button>
+        <button type="button" class="chap-sq" style="--sq:#7c3aed" onclick="openChapterFromWelcome(3)" aria-label="الفصل الثالث: تركيب الذرة">
+          <span class="chap-play" role="button" tabindex="0" aria-label="تشغيل فيديو الوحدة 3" onclick="event.stopPropagation();openVideo('ch3')" onkeydown="if(event.key==='Enter'){event.stopPropagation();openVideo('ch3')}">▶</span><span class="chap-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><g><ellipse cx="12" cy="12" rx="9" ry="3.6"/><ellipse cx="12" cy="12" rx="9" ry="3.6" transform="rotate(60 12 12)"/><ellipse cx="12" cy="12" rx="9" ry="3.6" transform="rotate(-60 12 12)"/></g><circle cx="12" cy="12" r="1.6" fill="currentColor"/></svg></span><span class="chap-pop"><b>الفصل ٣</b><span class="chap-name">تركيب الذرة</span><small>ص ٧٤ – ١٠٩</small></span>
+        </button>
+        <button type="button" class="chap-sq" style="--sq:#ea580c" onclick="openChapterFromWelcome(4)" aria-label="الفصل الرابع: التفاعلات الكيميائية">
+          <span class="chap-play" role="button" tabindex="0" aria-label="تشغيل فيديو الوحدة 4" onclick="event.stopPropagation();openVideo('ch4')" onkeydown="if(event.key==='Enter'){event.stopPropagation();openVideo('ch4')}">▶</span><span class="chap-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3c.5 3.2 4.5 5.2 4.5 9.5A4.5 4.5 0 017.5 12.5c0-2 1-3.4 2.2-4.6.2 1.4.9 2.3 1.8 2.8C11 8.4 11.3 5.6 12 3z"/><path d="M10 20.5h4"/></svg></span><span class="chap-pop"><b>الفصل ٤</b><span class="chap-name">التفاعلات الكيميائية</span><small>ص ١١٠ – ١٥١</small></span>
+        </button>
+        <button type="button" class="chap-sq" style="--sq:#db2777" onclick="openChapterFromWelcome(5)" aria-label="الفصل الخامس: المول">
+          <span class="chap-play" role="button" tabindex="0" aria-label="تشغيل فيديو الوحدة 5" onclick="event.stopPropagation();openVideo('ch5')" onkeydown="if(event.key==='Enter'){event.stopPropagation();openVideo('ch5')}">▶</span><span class="chap-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 4v16M6.5 20h11M5 7h14M7.5 7L4.5 13.5a3.1 3.1 0 006 0L7.5 7zM16.5 7l-3 6.5a3.1 3.1 0 006 0L16.5 7z"/></svg></span><span class="chap-pop"><b>الفصل ٥</b><span class="chap-name">المول</span><small>ص ١٥٢ – ١٨٥</small></span>
+        </button>
+          <div class="chap-sq chap-lib" style="--sq:#0f766e" tabindex="0" aria-label="مكتبة الفيديو">
+            <span class="chap-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="12.5" rx="2.5"/><path d="M10.2 8.6v4.8l4-2.4z" fill="currentColor"/><path d="M8 20h8"/></svg></span>
+            <span class="chap-pop chap-pop-lib"><span id="popLibrary"></span></span>
+          </div>
+      </div>
+
+      <!-- كبسولات مميزات المنصة (تمرير المؤشر أو التبويب يعرض التفاصيل) -->
+      <div class="cap-grid grid grid-cols-2 sm:grid-cols-4 gap-3 text-right">
+        <div class="surface-card cap-card p-3.5 rounded-2xl border shadow-sm space-y-1" tabindex="0">
+          <div class="flex items-center justify-between">
+            <span class="cap-ico"><svg class="icon-line w-6 h-6 text-sky-700 dark:text-cyan-300" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.25c-1.7-1.1-3.9-1.5-6.5-1.5v12.5c2.6 0 4.8.4 6.5 1.5 1.7-1.1 3.9-1.5 6.5-1.5V4.75c-2.6 0-4.8.4-6.5 1.5zM12 6.25v12.5"/></svg></span>
+            <span class="cap-sub" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg></span>
+          </div>
+          <p class="font-extrabold text-sm font-sub-heading text-sky-700 dark:text-cyan-300">٥ فصول دراسية</p>
+          <p class="text-[11px] text-muted-dyn">بألوان الكتاب المدرسي</p>
+          <div class="cap-pop" id="popChapters"></div>
+        </div>
+        <div class="surface-card cap-card p-3.5 rounded-2xl border shadow-sm space-y-1" tabindex="0">
+          <div class="flex items-center justify-between">
+            <span class="cap-ico"><svg class="icon-line w-6 h-6 text-emerald-700 dark:text-emerald-300" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6m-5 0v5.5L5.2 16.8A2 2 0 006.9 20h10.2a2 2 0 001.7-3.2L14 8.5V3m-5 9h6"/></svg></span>
+            <span class="cap-sub" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg></span>
+          </div>
+          <p class="font-extrabold text-sm font-sub-heading text-emerald-700 dark:text-emerald-300">١٨ درساً شاملاً</p>
+          <p class="text-[11px] text-muted-dyn">ملخصات وقوانين وأمثلة</p>
+          <div class="cap-pop" id="popLessons"></div>
+        </div>
+        <div class="surface-card cap-card p-3.5 rounded-2xl border shadow-sm space-y-1" tabindex="0">
+          <div class="flex items-center justify-between">
+            <span class="cap-ico"><svg class="icon-line w-6 h-6 text-violet-700 dark:text-violet-300" viewBox="0 0 24 24" aria-hidden="true"><path d="M16.5 3.5l4 4L8 20H4v-4L16.5 3.5z"/></svg></span>
+            <span class="cap-sub" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg></span>
+          </div>
+          <p class="font-extrabold text-sm font-sub-heading text-violet-700 dark:text-violet-300">٤٠ سؤالاً تفاعلياً</p>
+          <p class="text-[11px] text-muted-dyn">تصحيح فوري مع رقم الصفحة</p>
+          <div class="cap-pop" id="popQuiz"></div>
+        </div>
+        <div class="surface-card cap-card p-3.5 rounded-2xl border shadow-sm space-y-1" tabindex="0">
+          <div class="flex items-center justify-between">
+            <span class="cap-ico"><svg class="icon-line w-6 h-6 text-amber-700 dark:text-amber-300" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg></span>
+            <span class="cap-sub" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg></span>
+          </div>
+          <p class="font-extrabold text-sm font-sub-heading text-amber-700 dark:text-amber-300">فهرس المنهج الكامل</p>
+          <p class="text-[11px] text-muted-dyn">ص ٤ – ١٩٨</p>
+          <div class="cap-pop" id="popIndex"></div>
+        </div>
+      </div>
+
+      <!-- زر الدخول المباشر إلى المنصة -->
+      <div class="pt-1 flex flex-col sm:flex-row items-center justify-center gap-3">
+        <button onclick="enterPlatform()" class="btn-3d w-full sm:w-auto px-10 py-4 rounded-2xl btn-cta text-base sm:text-lg font-extrabold font-primary-heading shadow-xl flex items-center justify-center gap-3">
+          <span>الدخول إلى المنصة</span>
+          <span class="text-xl">←</span>
+        </button>
+        <button onclick="toggleDarkMode()" class="btn-3d px-4 py-3.5 rounded-2xl surface-card border text-xs sm:text-sm font-bold">
+          🌓 تبديل المظهر
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- مشغّل الفيديو -->
+  <div id="videoModal" class="vid-modal hidden" role="dialog" aria-modal="true" aria-labelledby="videoTitle">
+    <div class="vid-backdrop" onclick="closeVideo()"></div>
+    <div class="vid-card">
+      <div class="vid-head">
+        <h2 id="videoTitle"></h2>
+        <button type="button" class="vid-close" onclick="closeVideo()" aria-label="إغلاق الفيديو">✕</button>
+      </div>
+      <video id="videoPlayer" controls playsinline preload="metadata"></video>
+    </div>
+  </div>
+
+  <!-- الشريط العلوي للمنصة -->
+  <header class="sm:sticky sm:top-0 z-40 glass-panel border-b no-print">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <!-- شعار المنصة واسم المنصة (النقر عليهما يعيد إلى الرئيسية فوراً) -->
+      <div class="flex items-center gap-3.5">
+        <button onclick="goToMainHome()" title="العودة إلى الرئيسية - منصة الكيمياء"
+          class="icon-tier-primary shrink-0 cursor-pointer hover:scale-105 focus:outline-none">
+          <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 3h6m-5 0v5.5L5.2 16.8A2 2 0 006.9 20h10.2a2 2 0 001.7-3.2L14 8.5V3m-5 9h6" />
+          </svg>
+        </button>
+        <div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <button onclick="goToMainHome()" title="العودة إلى الرئيسية"
+              class="text-right text-xl sm:text-2xl font-extrabold tracking-tight text-sky-900 dark:text-cyan-300 hover:text-sky-700 dark:hover:text-cyan-200 font-primary-heading transition cursor-pointer">
+              منصة الكيمياء
+            </button>
+            <span class="hidden sm:inline-block px-2.5 py-0.5 text-xs font-semibold rounded-full bg-cyan-500/15 text-sky-800 dark:text-cyan-300 border border-cyan-500/30">
+              كيمياء ١ • طبعة ١٤٤٧هـ / ٢٠٢٥م
+            </span>
+          </div>
+          <p class="hidden sm:block text-xs sm:text-sm text-muted-dyn">
+            إشراف المعلم: <span class="font-bold text-sky-700 dark:text-cyan-400">أ. أحمد سلامي</span> • نظام المسارات (السنة الأولى المشتركة)
+          </p>
+        </div>
+      </div>
+
+      <!-- أزرار التنقل والأدوات -->
+      <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
+        <button onclick="goToMainHome()" class="btn-3d px-3.5 py-2 rounded-xl bg-sky-700 hover:bg-sky-800 text-white text-xs font-bold font-sub-heading">
+          🏠 الرئيسي
+        </button>
+        <button onclick="showWelcomeScreen()" class="btn-3d px-3 py-2 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 text-sky-900 dark:text-cyan-200 border border-cyan-500/30 text-xs font-bold">
+          🚪 واجهة الدخول
+        </button>
+        <button onclick="openModal('studentGuideModal')" class="btn-3d px-3 py-2 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-800 dark:text-amber-200 border border-amber-500/30 text-xs font-bold">
+          ⚠️ دليل السلامة (ص ٤-٩)
+        </button>
+        <button onclick="openModal('glossaryModal')" class="btn-3d px-3 py-2 rounded-xl bg-indigo-500/15 hover:bg-indigo-500/25 text-indigo-800 dark:text-indigo-200 border border-indigo-500/30 text-xs font-bold">
+          📚 المصطلحات (ص ١٨٨)
+        </button>
+        <div class="flex items-center rounded-xl border border-slate-300/60 dark:border-slate-700 overflow-hidden">
+          <button onclick="changeFontSize(-1)" title="تصغير الخط" class="px-2.5 py-2 surface-card hover:bg-slate-200/50 text-xs font-bold">أ-</button>
+          <button onclick="changeFontSize(1)" title="تكبير الخط" class="px-2.5 py-2 surface-card hover:bg-slate-200/50 text-xs font-bold border-r border-slate-300/60 dark:border-slate-700">أ+</button>
+        </div>
+        <button onclick="toggleDarkMode()" id="themeToggleBtn" title="تبديل الوضع الليلي والنهاري" class="btn-3d px-3 py-2 rounded-xl surface-card border text-xs font-bold">
+          🌙 ليلي
+        </button>
+        <button onclick="window.print()" class="btn-3d px-3 py-2 rounded-xl surface-card border text-xs font-bold">
+          🖨️ طباعة
+        </button>
+        <button onclick="shareViaWhatsApp(false)" class="btn-3d px-3 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold">
+          📲 واتساب
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- إشعار عائم -->
+  <div id="toast" role="status" aria-live="polite" class="fixed bottom-5 left-5 z-50 hidden bg-slate-900 text-white px-4 py-3 rounded-2xl shadow-2xl text-sm font-semibold border border-slate-700"></div>
+
+  <!-- الحاوية الرئيسية للمنصة -->
+  <main id="mainPlatformTop" class="max-w-7xl mx-auto w-full px-3 sm:px-6 py-6 flex-1 space-y-6">
+
+    <!-- الواجهة الرئيسية الداخلية + علامة المنصة + مؤشر الإنجاز -->
+    <section class="glass-panel rounded-3xl p-4 sm:p-6 border-r-4 border-r-sky-700 space-y-5">
+      <!-- شريط العلامة في الواجهة الرئيسية -->
+      <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-200/80 dark:border-slate-700/80">
+        <!-- علامة المنصة الزجاجية المصغّرة -->
+        <div class="flex items-center gap-3">
+          <span class="flask-mini" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6m-5 0v5.5L5.2 16.8A2 2 0 006.9 20h10.2a2 2 0 001.7-3.2L14 8.5V3m-5 9h6"/></svg></span>
+          <span class="font-extrabold text-lg text-sky-900 dark:text-cyan-200 font-primary-heading">منصة الكيمياء</span>
+        </div>
+
+        <div class="flex items-center gap-2 flex-wrap">
+          <span class="px-3 py-1 rounded-full bg-sky-800 text-white text-xs font-bold">السنة الأولى المشتركة</span>
+          <span class="px-3 py-1 rounded-full bg-cyan-500/15 text-sky-900 dark:text-cyan-200 border border-cyan-500/30 text-xs font-bold">١٩٨ صفحة • فهرس المقرر</span>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
+        <div class="lg:col-span-8 space-y-3">
+          <h2 class="text-xl sm:text-2xl font-extrabold font-primary-heading leading-snug">
+            منصة الكيمياء — مقرر كيمياء ١ (طبعة ١٤٤٧هـ / ٢٠٢٥م)
+          </h2>
+          <p class="text-xs sm:text-sm text-muted-dyn">
+            بوابة تفاعلية شاملة للملخصات الدراسية، القوانين والأمثلة المحلولة، وبنك التدريبات الذكي بإعداد وإشراف <b class="text-sky-800 dark:text-cyan-300">أ. أحمد سلامي</b>.
+          </p>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs">
+            <div class="surface-subtle p-2.5 rounded-xl border flex items-center gap-2.5 col-span-2 sm:col-span-2">
+              <span class="icon-tier-detail shrink-0">ℹ️</span>
+              <div>
+                <span class="text-muted-dyn block text-[11px]">الحالة</span>
+                <span class="font-bold">مادة تعليمية غير رسمية مبنية على مقرر كيمياء ١</span>
+              </div>
+            </div>
+            <div class="surface-subtle p-2.5 rounded-xl border flex items-center gap-2.5">
+              <span class="icon-tier-detail shrink-0">📖</span>
+              <div>
+                <span class="text-muted-dyn block text-[11px]">نطاق الصفحات</span>
+                <span class="font-bold">ص ٤ إلى ص ١٩٨</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- لوحة إنجاز الطالب -->
+        <div id="progressPanel" class="lg:col-span-4 bg-gradient-to-br from-slate-900 via-sky-950 to-slate-900 text-white rounded-2xl p-4 sm:p-5 shadow-xl border border-sky-800/70">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-bold text-cyan-300 flex items-center gap-2 font-sub-heading">
+              <span class="icon-tier-detail !bg-cyan-500/20 !border-cyan-400/40 !text-cyan-300">📊</span>
+              سجل إنجاز الطالب في منصة الكيمياء
+            </span>
+            <span id="overallPercent" class="text-xl font-extrabold text-white">0%</span>
+          </div>
+          <div class="w-full h-3 bg-slate-800 rounded-full overflow-hidden mb-3">
+            <div id="overallBar" class="h-full bg-gradient-to-r from-cyan-400 via-sky-400 to-emerald-400 transition-all duration-500" style="width: 0%"></div>
+          </div>
+          <div class="flex items-center justify-between text-xs text-slate-300 mb-3">
+            <span id="overallStats">الفصول المجتازة: ٠ من ٥</span>
+            <span id="totalPointsStat">مجموع الدرجات: ٠ / ٤٠</span>
+          </div>
+          <div class="flex items-center justify-between gap-2 no-print">
+            <button onclick="shareViaWhatsApp(true)" class="flex-1 py-2 px-3 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold transition">
+              📤 إرسال نتيجتي للمعلم
+            </button>
+            <button onclick="resetAllProgress()" class="py-2 px-3 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 text-rose-200 text-xs font-semibold transition">
+              إعادة ضبط
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- فهرس المنهج الرسمي التفاعلي -->
+    <section class="glass-panel rounded-3xl p-4 sm:p-6 no-print">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 mb-4">
+        <div class="flex items-center gap-3.5">
+          <div class="icon-tier-primary shrink-0">
+            <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 10h16M4 14h10M4 18h7" />
+            </svg>
+            <span class="absolute -bottom-1.5 -left-1.5 px-1.5 py-0.5 text-[9px] font-bold rounded-md bg-slate-900 text-cyan-300 border border-cyan-400/50 shadow">فهرس</span>
+          </div>
+          <div>
+            <h3 class="text-lg sm:text-xl font-extrabold font-primary-heading flex items-center gap-2 flex-wrap">
+              <span>فهرس المنهج التفاعلي (ص ٤ – ١٩٨)</span>
+              
+            </h3>
+            <p class="text-xs text-muted-dyn mt-0.5">اختر الفصل بلونه الخاص من الكتاب للانتقال المباشر إلى ملخص الدروس وتدريباتها، أو ابحث في قائمة المحتويات.</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2 flex-wrap">
+          <input id="indexSearchInput" oninput="renderOfficialIndex()" type="text" placeholder="🔍 ابحث: المول، أفوجادرو، ص 154، الأوزون..."
+            class="px-3.5 py-2 rounded-xl surface-card border text-xs sm:text-sm w-64 focus:outline-none focus:ring-2 focus:ring-sky-600" />
+          <select id="indexChapterFilter" onchange="renderOfficialIndex()" class="px-3 py-2 rounded-xl surface-card border text-xs sm:text-sm font-semibold">
+            <option value="all">جميع أجزاء الكتاب (ص ٤-١٩٨)</option>
+            <option value="guide">دليل الطالب (ص ٤-٩)</option>
+            <option value="1">الفصل ١: مقدمة في علم الكيمياء</option>
+            <option value="2">الفصل ٢: المادة - الخواص والتغيرات</option>
+            <option value="3">الفصل ٣: تركيب الذرة</option>
+            <option value="4">الفصل ٤: التفاعلات الكيميائية</option>
+            <option value="5">الفصل ٥: المول</option>
+            <option value="appendix">الملاحق الختامية (ص ١٨٦-١٩٨)</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- بطاقات الفصول الخمسة السريعة بألوان كل فصل المقتبسة من المنهج -->
+      <div class="welcome-ticker home-ticker" aria-hidden="true">
+        <div class="welcome-ticker-track">
+          <span>الفصول الخمسة ★ ١٨ درساً ★ ٤٠ سؤالاً تفاعلياً ★ فهرس كامل ★</span>
+          <span>الفصول الخمسة ★ ١٨ درساً ★ ٤٠ سؤالاً تفاعلياً ★ فهرس كامل ★</span>
+        </div>
+      </div>
+      <div id="chapterCardsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 mb-4"></div>
+
+      <!-- جدول الفهرس الرسمي القابل للطي -->
+      <details id="officialIndexDetails" open class="surface-subtle rounded-2xl border p-3">
+        <summary class="cursor-pointer font-bold text-xs sm:text-sm text-sky-800 dark:text-cyan-300 select-none flex items-center justify-between font-sub-heading">
+          <span class="flex items-center gap-2">
+            <span class="icon-tier-detail">📋</span>
+            <span>عرض / إخفاء الجدول التفصيلي لقائمة المحتويات وأرقام الصفحات (١٨ درساً + المراجعات والاختبارات المقننة)</span>
+          </span>
+          <span class="text-xs text-muted-dyn font-detail">انقر للتبديل</span>
+        </summary>
+        <div id="officialIndexTableContainer" class="mt-3 max-h-72 overflow-y-auto rounded-xl border border-slate-200 dark:border-slate-700"></div>
+      </details>
+    </section>
+
+    <!-- منطقة عرض الفصل النشط والدروس والتدريبات -->
+    <section id="activeChapterSection" class="glass-panel rounded-3xl p-4 sm:p-7 space-y-6 border-t-4 transition-colors duration-300" style="border-top-color: var(--accent);">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-5 border-b border-slate-200 dark:border-slate-700">
+        <div class="flex items-start sm:items-center gap-4">
+          <div id="chPrimaryIcon" class="icon-tier-primary icon-tier-primary-chapter shrink-0"></div>
+          <div class="space-y-1.5">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span id="chBadge" class="px-3 py-1 rounded-full text-xs font-bold ch-dyn-bg shadow-sm"></span>
+              <span id="chPages" class="px-3 py-1 rounded-full text-xs font-semibold surface-subtle border"></span>
+              <span id="chMetaPages" class="px-3 py-1 rounded-full text-xs font-semibold ch-dyn-soft ch-dyn-text border"></span>
+              <span id="chScoreBadge" class="px-3 py-1 rounded-full text-xs font-semibold surface-subtle border"></span>
+            </div>
+            <h2 id="chTitle" class="text-2xl sm:text-3xl font-extrabold font-primary-heading"></h2>
+            <p id="chBigIdea" class="text-xs sm:text-sm text-muted-dyn"></p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 surface-subtle p-1.5 rounded-2xl border self-start no-print shrink-0">
+          <button id="btnViewSummary" onclick="switchView('summary')" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition ch-dyn-bg shadow font-sub-heading">
+            📖 ملخص الدروس والقوانين
+          </button>
+          <button id="btnViewQuiz" onclick="switchView('quiz')" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition text-muted-dyn font-sub-heading">
+            ✍️ التدريبات التفاعلية
+          </button>
+        </div>
+      </div>
+
+      <div id="lessonJumpBar" class="flex items-center gap-2 flex-wrap no-print"></div>
+      <div id="chapterContentContainer"></div>
+
+      <div class="pt-5 border-t border-slate-200 dark:border-slate-700 flex items-center justify-between gap-3 no-print">
+        <button id="btnPrevChapter" onclick="navigateChapter(-1)" class="btn-3d px-4 py-2.5 rounded-xl surface-card border text-xs sm:text-sm font-bold disabled:opacity-40 font-sub-heading">
+          → الفصل السابق
+        </button>
+        <span id="footerChapterIndicator" class="text-xs sm:text-sm font-semibold text-muted-dyn text-center"></span>
+        <button id="btnNextChapter" onclick="navigateChapter(1)" class="btn-3d px-4 py-2.5 rounded-xl ch-dyn-bg text-xs sm:text-sm font-bold disabled:opacity-40 font-sub-heading">
+          الفصل التالي ←
+        </button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- تذييل المنصة -->
+  <footer class="bg-slate-900 text-slate-300 py-5 px-4 mt-10 border-t border-slate-800 no-print">
+    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3 text-xs sm:text-sm">
+      <div class="flex items-center gap-2 flex-wrap">
+        <button onclick="goToMainHome()" class="font-bold text-white hover:text-cyan-300 font-primary-heading transition">منصة الكيمياء</button>
+        <span>— مقرر كيمياء ١ (مادة تعليمية غير رسمية)</span>
+      </div>
+      <p>إعداد وإشراف: <span class="text-cyan-400 font-bold">أ. أحمد سلامي</span> • طبعة ١٤٤٧هـ / ٢٠٢٥م</p>
+    </div>
+  </footer>
+
+  <!-- نافذة دليل الطالب والسلامة والإسعافات الأولية (ص ٤ - ٩) -->
+  <div id="studentGuideModal" class="fixed inset-0 z-50 hidden bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5">
+    <div class="surface-card rounded-3xl max-w-4xl w-full max-h-[90vh] overflow-y-auto p-5 sm:p-7 shadow-2xl border space-y-5">
+      <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-700 pb-3">
+        <div class="flex items-center gap-3.5">
+          <div class="icon-tier-primary icon-tier-primary-indigo shrink-0">
+            <span class="text-2xl">⚠️</span>
+            <span class="absolute -bottom-1.5 -left-1.5 px-1.5 py-0.5 text-[9px] font-bold rounded-md bg-slate-900 text-amber-300 border border-amber-400/50 shadow">دليل</span>
+          </div>
+          <div>
+            <span class="text-xs font-bold text-amber-700 dark:text-amber-300 bg-amber-500/15 px-3 py-1 rounded-full">دليل الطالب في الكتاب المدرسي (ص ٤ – ٩)</span>
+            <h3 class="text-xl font-extrabold mt-1 font-primary-heading">رموز السلامة في المختبر، الإسعافات الأولية، وكيف تستفيد من الكتاب؟</h3>
+          </div>
+        </div>
+        <button onclick="closeModal('studentGuideModal')" class="w-9 h-9 rounded-full surface-subtle border font-bold">✕</button>
+      </div>
+
+      <div>
+        <h4 class="font-bold text-base text-rose-600 dark:text-rose-400 mb-2.5 flex items-center gap-2.5 font-sub-heading">
+          <span class="icon-tier-sub">١</span>
+          <span>رموز السلامة في المختبر (ص ٤)</span>
+        </h4>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 text-xs">
+          <div class="p-3 rounded-2xl bg-rose-500/10 border border-rose-500/30 flex items-start gap-2.5">
+            <span class="icon-tier-detail shrink-0 !bg-rose-500/15 !border-rose-500/40">🧪</span>
+            <div>
+              <p class="font-bold text-rose-700 dark:text-rose-300 font-sub-heading">مواد كاوية (Corrosive)</p>
+              <p class="mt-1 text-muted-dyn">تسبب حروقاً للجلد وتآكل الملابس. ارتدِ القفازات والمعطف والنظارات الواقية.</p>
+            </div>
+          </div>
+          <div class="p-3 rounded-2xl bg-orange-500/10 border border-orange-500/30 flex items-start gap-2.5">
+            <span class="icon-tier-detail shrink-0 !bg-orange-500/15 !border-orange-500/40">🔥</span>
+            <div>
+              <p class="font-bold text-orange-700 dark:text-orange-300 font-sub-heading">مواد قابلة للاشتعال (Flammable)</p>
+              <p class="mt-1 text-muted-dyn">تشتعل عند التعرض للهب أو الشرر. أبعِدها عن مواقد بنسن ومصادر الحرارة.</p>
+            </div>
+          </div>
+          <div class="p-3 rounded-2xl bg-purple-500/10 border border-purple-500/30 flex items-start gap-2.5">
+            <span class="icon-tier-detail shrink-0 !bg-purple-500/15 !border-purple-500/40">☠️</span>
+            <div>
+              <p class="font-bold text-purple-700 dark:text-purple-300 font-sub-heading">مواد سامة (Toxic)</p>
+              <p class="mt-1 text-muted-dyn">سامة عند الاستنشاق أو البلع أو اللمس. استخدم خزانة طرد الغازات.</p>
+            </div>
+          </div>
+          <div class="p-3 rounded-2xl bg-amber-500/10 border border-amber-500/30 flex items-start gap-2.5">
+            <span class="icon-tier-detail shrink-0 !bg-amber-500/15 !border-amber-500/40">⚡</span>
+            <div>
+              <p class="font-bold text-amber-700 dark:text-amber-300 font-sub-heading">صدمة كهربائية / حرارة</p>
+              <p class="mt-1 text-muted-dyn">افصل الأجهزة قبل التعديل واستخدم الماسك عند حمل الأدوات الزجاجية الساخنة.</p>
+            </div>
+          </div>
+          <div class="p-3 rounded-2xl bg-sky-500/10 border border-sky-500/30 flex items-start gap-2.5">
+            <span class="icon-tier-detail shrink-0 !bg-sky-500/15 !border-sky-500/40">🥽</span>
+            <div>
+              <p class="font-bold text-sky-700 dark:text-sky-300 font-sub-heading">سلامة العينين واليدين</p>
+              <p class="mt-1 text-muted-dyn">ارتداء النظارات الواقية إلزامي طوال التجربة، وغسل اليدين بالماء والصابون بعد الانتهاء.</p>
+            </div>
+          </div>
+          <div class="p-3 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 flex items-start gap-2.5">
+            <span class="icon-tier-detail shrink-0 !bg-emerald-500/15 !border-emerald-500/40">♻️</span>
+            <div>
+              <p class="font-bold text-emerald-700 dark:text-emerald-300 font-sub-heading">التخلص من النفايات</p>
+              <p class="mt-1 text-muted-dyn">تخلص من المواد الكيميائية في الحاويات المخصصة وفق تعليمات المعلم ولا تسكبها في الحوض.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <h4 class="font-bold text-base text-sky-700 dark:text-cyan-400 mb-2.5 flex items-center gap-2.5 font-sub-heading">
+          <span class="icon-tier-sub">٢</span>
+          <span>الإسعافات الأولية في المختبر (ص ٥)</span>
+        </h4>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+          <div class="p-3 rounded-2xl surface-subtle border flex items-start gap-2.5">
+            <span class="icon-tier-detail shrink-0">💧</span>
+            <div>
+              <p class="font-bold font-sub-heading">انسكاب مادة كيميائية على الجلد أو العين:</p>
+              <p class="text-muted-dyn mt-1">اغسل المنطقة فوراً بكمية وفيرة من الماء الجاري لمدة ١٥ دقيقة على الأقل، وأبلغ المعلم فوراً.</p>
+            </div>
+          </div>
+          <div class="p-3 rounded-2xl surface-subtle border flex items-start gap-2.5">
+            <span class="icon-tier-detail shrink-0">🧯</span>
+            <div>
+              <p class="font-bold font-sub-heading">الحروق الحرارية واشتعال الملابس:</p>
+              <p class="text-muted-dyn mt-1">برّد الحرق البسيط بالماء البارد، وإذا اشتعلت الملابس استخدم بطانية الحريق أو دش الطوارئ ولا تركض.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="p-4 rounded-2xl bg-indigo-500/10 border border-indigo-500/30 text-xs space-y-2">
+        <h4 class="font-bold text-base text-indigo-700 dark:text-indigo-300 flex items-center gap-2.5 font-sub-heading">
+          <span class="icon-tier-sub">٣</span>
+          <span>كيف تستفيد من كتاب الكيمياء؟ (ص ٩)</span>
+        </h4>
+        <p class="flex items-center gap-2"><span class="icon-tier-detail shrink-0">🎯</span><span><b>الفكرة العامة والفكرة الرئيسة:</b> تحددان المحور الأساسي لكل فصل وكل درس.</span></p>
+        <p class="flex items-center gap-2"><span class="icon-tier-detail shrink-0">🗂️</span><span><b>المطويات (Foldables):</b> منظمات أفكار في بداية كل فصل لتلخيص المفاهيم وتنظيم الملاحظات.</span></p>
+        <p class="flex items-center gap-2"><span class="icon-tier-detail shrink-0">🏷️</span><span><b>مراجعة المفردات والمفردات الجديدة:</b> تساعدك على إتقان المصطلحات العلمية قبل حل مسائل التقويم والاختبار المقنن.</span></p>
+      </div>
+
+      <div class="text-left">
+        <button onclick="closeModal('studentGuideModal')" class="px-5 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-bold">إغلاق النافذة</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- نافذة مسرد المصطلحات العلمية (ص ١٨٨ - ١٩٨) -->
+  <div id="glossaryModal" class="fixed inset-0 z-50 hidden bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5">
+    <div class="surface-card rounded-3xl max-w-4xl w-full max-h-[90vh] overflow-y-auto p-5 sm:p-7 shadow-2xl border space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-200 dark:border-slate-700 pb-3">
+        <div class="flex items-center gap-3.5">
+          <div class="icon-tier-primary icon-tier-primary-indigo shrink-0">
+            <span class="text-2xl">📚</span>
+            <span class="absolute -bottom-1.5 -left-1.5 px-1.5 py-0.5 text-[9px] font-bold rounded-md bg-slate-900 text-indigo-300 border border-indigo-400/50 shadow">مسرد</span>
+          </div>
+          <div>
+            <span class="text-xs font-bold text-indigo-700 dark:text-indigo-300 bg-indigo-500/15 px-3 py-1 rounded-full">الملاحق الختامية (ص ١٨٦ – ١٩٨)</span>
+            <h3 class="text-xl font-extrabold mt-1 font-primary-heading">مسرد المصطلحات العلمية لمقرر الكيمياء ١ (ص ١٨٨)</h3>
+          </div>
+        </div>
+        <button onclick="closeModal('glossaryModal')" class="w-9 h-9 rounded-full surface-subtle border font-bold self-end sm:self-auto">✕</button>
+      </div>
+      <input id="glossarySearchInput" oninput="renderGlossary()" type="text" placeholder="🔍 ابحث في المصطلحات العلمية: المول، النظائر، قانون حفظ الكتلة، الأوزون..."
+        class="w-full px-4 py-2.5 rounded-xl surface-subtle border text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+      <div id="glossaryList" class="grid grid-cols-1 md:grid-cols-2 gap-2.5 text-xs"></div>
+      <div class="text-left">
+        <button onclick="closeModal('glossaryModal')" class="px-5 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-bold">إغلاق المسرد</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- شريط تتبع التمرير الجانبي للفصول (يظهر على الشاشات الواسعة) -->
+  <nav id="scrollRail" class="scroll-rail no-print" aria-label="تتبع الفصول أثناء التمرير"></nav>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
