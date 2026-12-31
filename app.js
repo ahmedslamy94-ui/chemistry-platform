@@ -260,21 +260,55 @@
       if (next >= 1 && next <= CHAPTERS.length) selectChapter(next);
     }
 
+    const VIEW_BTN_ON = "px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition ch-dyn-bg shadow font-sub-heading";
+    const VIEW_BTN_OFF = "px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition text-muted-dyn font-sub-heading";
+
+    function syncViewButtons() {
+      ['Chapters', 'Summary', 'Quiz'].forEach(name => {
+        const key = name.toLowerCase();
+        const btn = document.getElementById('btnView' + name);
+        if (btn) btn.className = currentView === key ? VIEW_BTN_ON : VIEW_BTN_OFF;
+      });
+      moveViewIndicator();
+    }
+
     function switchView(view) {
       currentView = view;
-      const btnSum = document.getElementById('btnViewSummary');
-      const btnQuiz = document.getElementById('btnViewQuiz');
-      if (view === 'summary') {
-        btnSum.className = "px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition ch-dyn-bg shadow font-sub-heading";
-        btnQuiz.className = "px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition text-muted-dyn font-sub-heading";
-      } else {
-        btnQuiz.className = "px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition ch-dyn-bg shadow font-sub-heading";
-        btnSum.className = "px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition text-muted-dyn font-sub-heading";
-      }
+      syncViewButtons();
+      if (view === 'chapters') { renderChaptersList(); return; }
       renderActiveChapter();
     }
 
+    function renderChaptersList() {
+      const container = document.getElementById('chapterContentContainer');
+      const jumpBar = document.getElementById('lessonJumpBar');
+      if (jumpBar) jumpBar.innerHTML = '';
+      container.innerHTML = `
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          ${CHAPTERS.map(ch => `
+            <button type="button" onclick="selectChapter(${ch.id}); switchView('summary')"
+              class="text-right p-4 rounded-2xl surface-card border shadow-sm transition hover:-translate-y-0.5"
+              style="border-top: 3px solid ${ch.theme.primary};">
+              <span class="text-[11px] font-bold block" style="color: ${ch.theme.primary};">${ch.numText}</span>
+              <span class="font-extrabold text-base font-sub-heading block">${ch.title}</span>
+              <span class="text-xs text-muted-dyn block mt-1">${ch.lessons.length} دروس</span>
+            </button>
+          `).join('')}
+        </div>`;
+    }
+
+    function moveViewIndicator() {
+      const capsule = document.getElementById('viewCapsule');
+      const ind = document.getElementById('viewInd');
+      const btn = document.getElementById({ chapters: 'btnViewChapters', summary: 'btnViewSummary', quiz: 'btnViewQuiz' }[currentView]);
+      if (!capsule || !ind || !btn) return;
+      ind.style.width = btn.offsetWidth + 'px';
+      ind.style.transform = `translateX(${btn.offsetLeft}px)`;
+    }
+    window.addEventListener('resize', moveViewIndicator);
+
     function renderActiveChapter() {
+      if (currentView === 'chapters') { currentView = 'summary'; syncViewButtons(); }
       const ch = CHAPTERS.find(c => c.id === activeChapterId);
       if (!ch) return;
       applyChapterTheme(ch);

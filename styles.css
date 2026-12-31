@@ -729,3 +729,31 @@ html.dark .flask-mini { color: #e0f2fe; background: linear-gradient(150deg, rgba
   }
   .scroll-rail-dot:hover .scroll-rail-label, .scroll-rail-dot:focus-visible .scroll-rail-label { opacity: 1; }
 }
+
+/* ===== أيقونات الكبسولات: إطار وظل صلب (المعالجة ٣ من الجولة الرابعة) ===== */
+.cap-ico {
+  background: var(--surface-2, #fff);
+  border: 1.5px solid #0a0f1c;
+  border-radius: 12px;
+  box-shadow: 3px 3px 0 var(--accent, #0284c7);
+}
+.cap-card:hover .cap-ico,
+.cap-card:focus-within .cap-ico {
+  background: var(--surface-2, #fff);
+  box-shadow: 4px 4px 0 var(--accent, #0284c7);
+  transform: translate(-1px, -1px);
+}
+.cap-card:hover .cap-ico svg,
+.cap-card:focus-within .cap-ico svg { color: inherit !important; }
+html.dark .cap-ico { border-color: #e2e8f0; background: #0f172a; }
+@media (prefers-reduced-motion: reduce) { .cap-card:hover .cap-ico { transform: none; } }
+
+/* ===== تنقل الملخص/التدريبات: كبسولة بمؤشر منزلق (المعالجة ب) ===== */
+.view-capsule { position: relative; }
+.view-capsule > button { position: relative; z-index: 1; background: transparent !important; box-shadow: none !important; }
+.view-ind {
+  position: absolute; top: 6px; bottom: 6px; left: 0; z-index: 0;
+  border-radius: 12px;
+  transition: transform .4s cubic-bezier(.2,.8,.2,1), width .4s cubic-bezier(.2,.8,.2,1);
+}
+@media (prefers-reduced-motion: reduce) { .view-ind { transition: none; } }
