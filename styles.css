@@ -429,6 +429,9 @@ html.dark .cap-pop, html.dark .chap-pop {
   content: ""; position: sticky; top: 0; display: block; height: 2px; margin: 0 0 6px;
   background: linear-gradient(90deg, transparent, var(--accent), var(--accent-2), transparent);
 }
+.cap-card.cap-up > .cap-pop { top: auto; bottom: 100%; padding: 8px 0 0; transform: translateY(4px); }
+.cap-card.cap-up:hover > .cap-pop,
+.cap-card.cap-up:focus-within > .cap-pop { transform: none; }
 .cap-card:hover > .cap-pop,
 .cap-card:focus-within > .cap-pop { opacity: 1; visibility: visible; pointer-events: auto; transform: none; transition: opacity .2s ease, transform .2s ease, visibility 0s; }
 .cap-head {
