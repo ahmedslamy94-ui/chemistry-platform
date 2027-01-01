@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <!-- نظام الخطوط (أ) مع Lalezar للعناوين الرئيسية، Reem Kufi احتياطي + Mada للعناوين الفرعية + Vazirmatn للنصوص -->
   <link href="https://fonts.googleapis.com/css2?family=Lalezar&family=Reem+Kufi:wght@400;700&family=Mada:wght@400;600;700&family=Vazirmatn:wght@400;700&family=Cairo:wght@600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Noto+Kufi+Arabic:wght@700;800;900&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=8" />
+  <link rel="stylesheet" href="styles.css?v=9" />
 </head>
 <body class="min-h-screen flex flex-col">
   <canvas id="bgFx" aria-hidden="true"></canvas>
@@ -184,7 +184,7 @@
       </div>
 
       <!-- بطاقة تدريب المراجعة العامة (60 سؤالاً): بدون كبسولة داخل الأيقونة، وسطر متحرك تحت العنوان -->
-      <a href="training-60.html" class="train-card block p-3.5 rounded-2xl border shadow-sm text-right hover:shadow-md transition">
+      <a href="#training" class="train-card block p-3.5 rounded-2xl border shadow-sm text-right hover:shadow-md transition">
         <div class="flex items-center justify-between gap-3">
           <div class="flex items-center gap-3 min-w-0">
             <span class="train-glass" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="3.5" width="16" height="17" rx="3"/><path d="M8 8.5h8M8 12h8M8 15.5h5"/></svg></span>
@@ -459,6 +459,29 @@
   </main>
 
   <!-- تذييل المنصة -->
+  <!-- التدريب داخل المنصة: يظهر عند #training في التبويب نفسه -->
+  <main id="trainingView" class="max-w-3xl mx-auto w-full px-3 sm:px-6 py-6 flex-1" hidden>
+    <a href="#" id="trainBack" class="sub text-sm font-bold text-sky-700 inline-flex items-center gap-1.5"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="M12 19l7-7-7-7"/></svg>العودة إلى منصة الكيمياء</a>
+    <h1 class="heading text-3xl sm:text-4xl mt-3">تدريب من 60 سؤالاً</h1>
+    <p class="sub text-sm text-slate-600 mt-1">مراجعة عامة لمقرر كيمياء ١ • اختر الإجابة، ثم يظهر التصحيح فوراً</p>
+
+    <section class="mt-5 bg-white rounded-2xl border border-slate-300 p-4 shadow-sm">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+        <div class="sub text-sm font-bold" id="summary">أجبت ٠ من ٦٠ • صحيح ٠</div>
+        <button id="resetBtn" class="sub text-xs font-bold text-slate-600 underline inline-flex items-center gap-1.5"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>إعادة التدريب من البداية</button>
+      </div>
+      <div class="grid60" id="grid"></div>
+      <div class="sub text-xs text-slate-600 mt-3 flex flex-wrap gap-3">
+        <span><span class="lg ok">✓</span> صحيح</span>
+        <span><span class="lg bad">✗</span> خطأ</span>
+        <span><span class="lg cur">٢</span> الحالي</span>
+        <span><span class="inline-block w-3 h-3 rounded bg-slate-300 align-middle"></span> لم يُجب</span>
+      </div>
+    </section>
+
+    <section class="mt-5 bg-white rounded-2xl border border-slate-300 p-5 shadow-sm" id="card"></section>
+  </main>
+
   <footer class="bg-slate-900 text-slate-300 py-5 px-4 mt-10 border-t border-slate-800 no-print">
     <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3 text-xs sm:text-sm">
       <div class="flex items-center gap-2 flex-wrap">
@@ -626,7 +649,127 @@
   <!-- شريط تتبع التمرير الجانبي للفصول (يظهر على الشاشات الواسعة) -->
   <nav id="scrollRail" class="scroll-rail no-print" aria-label="تتبع الفصول أثناء التمرير"></nav>
 
+  <script src="training-60.js"></script>
+  <script>
+    (function () {
+      const KEY = 'chem_training_60';
+      const AR = ['أ', 'ب', 'ج', 'د'];
+      // ألوان الفصول (من ألوان الفصول في المنصة). كل ١٢ سؤالاً فصل، ويمكن تعديل التقسيم هنا.
+      const CH = [
+        { c: '#0284c7', soft: 'rgba(2, 132, 199, 0.12)' },
+        { c: '#059669', soft: 'rgba(5, 150, 105, 0.12)' },
+        { c: '#7c3aed', soft: 'rgba(124, 58, 237, 0.12)' },
+        { c: '#d97706', soft: 'rgba(217, 119, 6, 0.12)' },
+        { c: '#e11d48', soft: 'rgba(225, 29, 72, 0.12)' }
+      ];
+      const chOf = i => CH[Math.min(CH.length - 1, Math.floor(i / 12))];
+      const toAr = n => String(n).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);
+      const N = TRAINING_60.length;
+      let state;
+      try { state = JSON.parse(localStorage.getItem(KEY)) || null; } catch (e) { state = null; }
+      if (!state || !Array.isArray(state.answers) || state.answers.length !== N) {
+        state = { cur: 0, answers: Array(N).fill(null) }; // null = لم يُجب، وإلا فهو رقم الخيار المختار
+      }
+      const save = () => localStorage.setItem(KEY, JSON.stringify(state));
+      const isOk = i => state.answers[i] === TRAINING_60[i].ans;
+
+      function paintGrid() {
+        const g = document.getElementById('grid');
+        g.innerHTML = '';
+        for (let i = 0; i < N; i++) {
+          const b = document.createElement('button');
+          b.className = 'sq' + (i === state.cur ? ' cur' : state.answers[i] === null ? '' : isOk(i) ? ' ok' : ' bad');
+          b.textContent = toAr(i + 1);
+          b.setAttribute('aria-label', 'السؤال ' + toAr(i + 1));
+          b.setAttribute('data-tip', 'السؤال ' + toAr(i + 1));
+          b.style.setProperty('--c', chOf(i).c);
+          b.onclick = () => { state.cur = i; state.showResult = false; save(); render(); };
+          g.appendChild(b);
+        }
+        const answered = state.answers.filter(a => a !== null).length;
+        const correct = state.answers.reduce((s, a, i) => s + (a === TRAINING_60[i].ans ? 1 : 0), 0);
+        document.getElementById('summary').textContent = `أجبت ${toAr(answered)} من ${toAr(N)} • صحيح ${toAr(correct)}`;
+      }
+
+      function renderCard() {
+        const card = document.getElementById('card');
+        card.classList.remove('t-q');
+        void card.offsetWidth;
+        card.classList.add('t-q');
+        const chC = chOf(state.cur);
+        card.classList.toggle('ch-card', !state.showResult);
+        card.style.setProperty('--c', chC.c);
+        card.style.setProperty('--soft', chC.soft);
+        const i = state.cur;
+        const it = TRAINING_60[i];
+        const picked = state.answers[i];
+        const answered = picked !== null;
+
+        if (state.showResult) {
+          const correct = state.answers.reduce((s, a, k) => s + (a === TRAINING_60[k].ans ? 1 : 0), 0);
+          const wrong = state.answers.map((a, k) => (a !== null && a !== TRAINING_60[k].ans ? k : -1)).filter(k => k >= 0);
+          const unanswered = state.answers.map((a, k) => (a === null ? k : -1)).filter(k => k >= 0);
+          card.innerHTML = `
+            <h2 class="heading text-2xl">نتيجتك: ${toAr(correct)} من ${toAr(N)}</h2>
+            <div class="bar mt-3"><i style="width:${(correct / N * 100).toFixed(1)}%"></i></div>
+            ${unanswered.length ? `<p class="sub text-sm mt-4 font-bold">لم تُجب عن ${toAr(unanswered.length)} سؤالاً بعد.</p>
+              <button id="goUn" class="sub mt-2 px-4 py-2 rounded-xl border border-slate-300 font-bold">الانتقال إلى أول سؤال لم يُجب</button>` : ''}
+            <p class="sub text-sm mt-4 font-bold">${wrong.length ? 'أسئلة تحتاج مراجعة (اضغط للمراجعة):' : 'لا توجد أخطاء في ما أجبت عنه.'}</p>
+            <div class="flex flex-wrap gap-2 mt-2">${wrong.map(k => `<button data-go="${k}" class="sq bad" style="width:40px;height:40px">${toAr(k + 1)}</button>`).join('')}</div>
+            <button id="back" class="mt-5 sub px-4 py-2 rounded-xl border border-slate-300 font-bold">متابعة التدريب</button>
+            <button id="again" class="mt-5 mr-2 sub px-4 py-2 rounded-xl bg-sky-700 text-white font-bold">إعادة التدريب</button>`;
+          card.querySelectorAll('[data-go]').forEach(b => b.onclick = () => { state.cur = +b.dataset.go; state.showResult = false; save(); render(); });
+          const goUn = document.getElementById('goUn');
+          if (goUn) goUn.onclick = () => { state.cur = unanswered[0]; state.showResult = false; save(); render(); };
+          document.getElementById('back').onclick = () => { state.showResult = false; save(); render(); };
+          document.getElementById('again').onclick = reset;
+          return;
+        }
+
+        card.innerHTML = `
+          <div class="sub text-xs font-bold text-slate-600">السؤال ${toAr(i + 1)} من ${toAr(N)}</div>
+          <div class="bar mt-2"><i style="width:${((i + 1) / N * 100).toFixed(1)}%"></i></div>
+          <p class="text-lg font-bold leading-loose mt-4">${it.q}</p>
+          <div id="opts">
+            ${it.opts.map((o, k) => {
+              let cls = 'opt';
+              if (answered) {
+                if (k === it.ans) cls += ' ok';
+                else if (k === picked) cls += ' bad';
+              }
+              return `<button class="${cls}" data-k="${k}" ${answered ? 'disabled' : ''}>${AR[k]}) ${o}</button>`;
+            }).join('')}
+          </div>
+          <div id="fb" class="sub text-sm mt-3 font-bold min-h-[1.5rem]">${answered ? (picked === it.ans ? 'إجابة صحيحة ✓' : `إجابة خاطئة. الصحيح: ${AR[it.ans]}) ${it.opts[it.ans]}`) : ''}</div>
+          <div class="dock flex justify-between gap-2 mt-4 p-1.5 rounded-full border border-slate-200 bg-white">
+            <button id="prev" data-tip="السؤال السابق" class="sub px-4 py-2 rounded-full border border-slate-300 font-bold" ${i === 0 ? 'disabled style="opacity:.4"' : ''}>السابق</button>
+            <button id="next" data-tip="السؤال التالي" class="sub px-4 py-2 rounded-full bg-sky-700 text-white font-bold">${i === N - 1 ? 'عرض النتيجة' : 'التالي'}</button>
+          </div>`;
+
+        card.querySelectorAll('#opts button').forEach(b => b.onclick = () => {
+          if (state.answers[i] !== null) return;
+          state.answers[i] = +b.dataset.k;
+          save(); render();
+        });
+        document.getElementById('prev').onclick = () => { if (state.cur > 0) { state.cur--; save(); render(); } };
+        document.getElementById('next').onclick = () => {
+          if (state.cur < N - 1) state.cur++;
+          else state.showResult = true;
+          save(); render();
+        };
+      }
+
+      function render() { paintGrid(); renderCard(); }
+
+      function reset() {
+        state = { cur: 0, answers: Array(N).fill(null) };
+        save(); render();
+      }
+      document.getElementById('resetBtn').onclick = () => { if (confirm('هل تريد بدء التدريب من البداية؟ ستُحذف الإجابات المحفوظة.')) reset(); };
+      render();
+    })();
+  </script>
   <script src="data.js"></script>
-  <script src="app.js"></script>
+  <script src="app.js?v=2"></script>
 </body>
 </html>

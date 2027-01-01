@@ -27,6 +27,7 @@
     }
 
     function enterPlatform() {
+      if (location.hash === '#training') { history.replaceState(null, '', location.pathname + location.search); applyRoute(); }
       const welcome = document.getElementById('welcomeOverlay');
       if (!welcome) return;
       welcome.classList.add('opacity-0', 'pointer-events-none');
@@ -1047,3 +1048,35 @@
   });
   row.addEventListener('mouseleave', () => items().forEach(el => { el.style.transform = ''; }));
 })();
+
+// ===== توجيه التدريب داخل المنصة (#training) في التبويب نفسه =====
+function applyRoute() {
+  const tv = document.getElementById('trainingView');
+  if (!tv) return;
+  const inTraining = location.hash === '#training';
+  const parts = {
+    main: document.getElementById('mainPlatformTop'),
+    header: document.querySelector('header'),
+    footer: document.querySelector('footer'),
+    rail: document.getElementById('scrollRail')
+  };
+  if (inTraining) {
+    const welcome = document.getElementById('welcomeOverlay');
+    if (welcome) welcome.classList.add('hidden');
+    Object.values(parts).forEach(el => { if (el) el.hidden = true; });
+    tv.hidden = false;
+  } else {
+    tv.hidden = true;
+    Object.values(parts).forEach(el => { if (el) el.hidden = false; });
+  }
+  window.scrollTo({ top: 0 });
+}
+window.addEventListener('hashchange', applyRoute);
+document.addEventListener('click', e => {
+  const back = e.target.closest && e.target.closest('#trainBack');
+  if (!back) return;
+  e.preventDefault();
+  history.replaceState(null, '', location.pathname + location.search);
+  applyRoute();
+});
+applyRoute();
