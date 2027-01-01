@@ -700,7 +700,7 @@ html.dark .flask-mini { color: #e0f2fe; background: linear-gradient(150deg, rgba
   animation: welcomeTicker 28s linear infinite;
 }
 .welcome-ticker-track span { padding: 0 28px; direction: rtl; }
-@keyframes welcomeTicker { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+@keyframes welcomeTicker { from { transform: translateX(-50%); } to { transform: translateX(0); } }
 @media (prefers-reduced-motion: reduce) {
   .welcome-ticker-track { animation: none; }
 }
