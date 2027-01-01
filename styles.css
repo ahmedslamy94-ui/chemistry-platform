@@ -1039,3 +1039,8 @@ html.dark .train-glass { color: #67e8f9; background: linear-gradient(135deg, rgb
 #trainingView .border-slate-300, #trainingView .border-slate-200 { border-color: rgba(255, 255, 255, 0.2) !important; }
 #trainingView .dock button[id="prev"], #trainingView .dock button[id="next"] { color: #f8fafc; }
 #trainingView .dock button[id="prev"] { border-color: rgba(255, 255, 255, 0.3) !important; }
+
+/* ===== زجاج متوسط (الخيار ٢) لواجهة الدخول والصفحة الرئيسية ===== */
+.welcome-stage { background: rgba(10, 15, 28, 0.5) !important; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+.welcome-stage .glass-panel { background: rgba(16, 22, 36, 0.45) !important; backdrop-filter: blur(18px) saturate(140%) !important; -webkit-backdrop-filter: blur(18px) saturate(140%) !important; }
+html:not(.dark) main .glass-panel { background: rgba(255, 255, 255, 0.45) !important; backdrop-filter: blur(18px) saturate(150%) !important; -webkit-backdrop-filter: blur(18px) saturate(150%) !important; border: 1px solid rgba(255, 255, 255, 0.7) !important; }
