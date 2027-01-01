@@ -895,3 +895,6 @@ html.dark .cap-ico, html.dark .icon-tier-detail, html.dark .icon-tier-sub {
 
 /* الشريط العلوي والتذييل */
 header.glass-panel { backdrop-filter: blur(16px) saturate(140%); -webkit-backdrop-filter: blur(16px) saturate(140%); }
+
+/* السحب الأفقي للتنقل بين الوحدات في مكتبة الفيديو */
+.vl-stage { touch-action: pan-y; user-select: none; cursor: grab; }

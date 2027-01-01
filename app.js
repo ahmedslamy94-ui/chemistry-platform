@@ -643,6 +643,27 @@
       if (e.key === 'ArrowRight') stepVideoLibrary(-1);
     });
 
+    /* التنقل بالسحب (ماوس أو لمس) على بطاقة الفيديو: يمين = التالي، يسار = السابق */
+    (function () {
+      const list = document.getElementById('videoLibraryList');
+      if (!list) return;
+      let drag = null;
+      list.addEventListener('pointerdown', e => {
+        if (!e.target.closest('.vl-stage')) return;
+        drag = { x: e.clientX, y: e.clientY };
+      });
+      list.addEventListener('pointerup', e => {
+        if (!drag) return;
+        const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+        drag = null;
+        if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+          stepVideoLibrary(dx > 0 ? 1 : -1);
+        }
+      });
+      list.addEventListener('pointercancel', () => { drag = null; });
+      list.addEventListener('pointerleave', () => { drag = null; });
+    })();
+
     function openChapterFromWelcome(id) {
       goFromWelcome(() => selectChapter(id));
     }
