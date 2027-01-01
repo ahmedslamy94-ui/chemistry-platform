@@ -996,6 +996,6 @@ html.dark .train-glass { color: #67e8f9; background: linear-gradient(135deg, rgb
 .train-line::before { left: 0; background: linear-gradient(90deg, #fde047, rgba(253, 224, 71, 0)); }
 .train-line::after { right: 0; background: linear-gradient(270deg, #fde047, rgba(253, 224, 71, 0)); }
 .train-line-track { display: flex; width: max-content; height: 100%; align-items: center; direction: rtl; animation: trainLineMove 22s linear infinite; }
-.train-line-track span { padding: 0 14px; font: 800 11px/22px 'Mada', 'Cairo', sans-serif; white-space: nowrap; word-spacing: .3em; }
+.train-line-track span { padding: 0 28px; font-weight: 900; font-size: 14px; white-space: nowrap; word-spacing: .3em; }
 @keyframes trainLineMove { from { transform: translateX(-50%); } to { transform: translateX(0); } }
 @media (prefers-reduced-motion: reduce) { .train-line-track { animation: none; } }
