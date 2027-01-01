@@ -19,7 +19,8 @@
     .sq.bad { background: #dc2626; color: #fff; }
     .sq.cur { background: #0284c7; color: #fff; box-shadow: 0 0 0 2px #fff, 0 0 0 4px #0284c7; }
     .opt { display: block; width: 100%; text-align: right; border: 1px solid #e2e8f0; border-radius: 12px; padding: 12px 14px; margin: 8px 0; background: #fff; font-size: 15px; cursor: pointer; }
-    .opt:hover:not(:disabled) { border-color: #7dd3fc; }
+    .opt { transition: transform .16s cubic-bezier(.2,.8,.2,1), background-color .16s, border-color .16s; }
+    .opt:hover:not(:disabled), .opt:focus-visible:not(:disabled) { border-color: #0284c7; background: #f0f9ff; transform: scale(1.015); outline: none; }
     .opt:disabled { cursor: default; }
     .opt.ok { border-color: #16a34a; background: #f0fdf4; }
     .opt.bad { border-color: #dc2626; background: #fef2f2; }
@@ -38,6 +39,10 @@
     .dock button { position: relative; transition: transform .18s cubic-bezier(.2,.8,.2,1); }
     .dock button:hover:not(:disabled) { transform: translateY(-4px) scale(1.08); }
     @keyframes dockUp { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+    .ch-card { border-top: 5px solid var(--c, #0284c7); background: var(--soft, #f0f9ff) !important; }
+    .ch-card .bar > i { background: var(--c, #0284c7); }
+    .sq.cur { background: var(--c, #0284c7) !important; }
+    .opt:hover:not(:disabled), .opt:focus-visible:not(:disabled) { border-color: var(--c, #0284c7); background: var(--soft, #f0f9ff); border-right: 5px solid var(--c, #0284c7); }
   </style>
 </head>
 <body class="min-h-screen">
@@ -67,6 +72,15 @@
   <script>
     const KEY = 'chem_training_60';
     const AR = ['أ', 'ب', 'ج', 'د'];
+    // ألوان الفصول (من ألوان الفصول في المنصة). كل ١٢ سؤالاً فصل، ويمكن تعديل التقسيم هنا.
+    const CH = [
+      { c: '#0284c7', soft: 'rgba(2, 132, 199, 0.12)' },
+      { c: '#059669', soft: 'rgba(5, 150, 105, 0.12)' },
+      { c: '#7c3aed', soft: 'rgba(124, 58, 237, 0.12)' },
+      { c: '#d97706', soft: 'rgba(217, 119, 6, 0.12)' },
+      { c: '#e11d48', soft: 'rgba(225, 29, 72, 0.12)' }
+    ];
+    const chOf = i => CH[Math.min(CH.length - 1, Math.floor(i / 12))];
     const toAr = n => String(n).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);
     const N = TRAINING_60.length;
     let state;
@@ -86,6 +100,7 @@
         b.textContent = toAr(i + 1);
         b.setAttribute('aria-label', 'السؤال ' + toAr(i + 1));
         b.setAttribute('data-tip', 'السؤال ' + toAr(i + 1));
+        b.style.setProperty('--c', chOf(i).c);
         b.onclick = () => { state.cur = i; state.showResult = false; save(); render(); };
         g.appendChild(b);
       }
@@ -99,6 +114,10 @@
       card.classList.remove('t-q');
       void card.offsetWidth;
       card.classList.add('t-q');
+      const chC = chOf(state.cur);
+      card.classList.toggle('ch-card', !state.showResult);
+      card.style.setProperty('--c', chC.c);
+      card.style.setProperty('--soft', chC.soft);
       const i = state.cur;
       const it = TRAINING_60[i];
       const picked = state.answers[i];
