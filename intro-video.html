@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>الفيديو التعريفي - منصة الكيمياء</title>
+  <style>
+    html, body { margin: 0; height: 100%; background: #020617; color: #e2e8f0; font-family: "Vazirmatn", "Tahoma", sans-serif; }
+    body { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1.25rem; padding: 1.25rem; box-sizing: border-box; }
+    h1 { margin: 0; font-size: clamp(1.25rem, 2.5vw, 1.75rem); font-weight: 800; color: #67e8f9; }
+    video { width: min(92vw, 1200px); max-height: 74vh; border-radius: 1.25rem; background: #000; box-shadow: 0 20px 60px rgba(0,0,0,.5); }
+    .actions { display: flex; flex-wrap: wrap; gap: .75rem; justify-content: center; }
+    a { display: inline-block; padding: .6rem 1.2rem; border-radius: 999px; text-decoration: none; font-weight: 700; border: 2px solid #67e8f9; color: #67e8f9; }
+    a.primary { background: #67e8f9; color: #0a0f1c; }
+    a:hover { opacity: .85; }
+  </style>
+</head>
+<body>
+  <h1>الفيديو التعريفي بمنصة الكيمياء</h1>
+  <video id="intro" src="media/intro.mp4" controls autoplay playsinline preload="auto"></video>
+  <div class="actions">
+    <a class="primary" href="index.html">الرجوع إلى الصفحة الرئيسية</a>
+  </div>
+  <script>
+    (function () {
+      var v = document.getElementById('intro');
+      var p = v.play();
+      if (p && p.catch) {
+        p.catch(function () {
+          v.muted = true;
+          v.play().catch(function () {});
+        });
+      }
+    })();
+  </script>
+</body>
+</html>
