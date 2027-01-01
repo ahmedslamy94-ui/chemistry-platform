@@ -474,7 +474,7 @@
       <div class="sub text-xs text-slate-600 mt-3 flex flex-wrap gap-3">
         <span><span class="lg ok">✓</span> صحيح</span>
         <span><span class="lg bad">✗</span> خطأ</span>
-        <span><span class="lg cur">٢</span> الحالي</span>
+        <span><span class="lg cur" id="curLegend">١</span> الحالي</span>
         <span><span class="inline-block w-3 h-3 rounded bg-slate-300 align-middle"></span> لم يُجب</span>
         <span>• للتنقل: أسهم لوحة المفاتيح</span>
       </div>
@@ -689,7 +689,8 @@
         }
         const answered = state.answers.filter(a => a !== null).length;
         const correct = state.answers.reduce((s, a, i) => s + (a === TRAINING_60[i].ans ? 1 : 0), 0);
-        document.getElementById('summary').textContent = `أجبت ${toAr(answered)} من ${toAr(N)} • صحيح ${toAr(correct)}`;
+        document.getElementById('curLegend').textContent = toAr(state.cur + 1);
+      document.getElementById('summary').textContent = `أجبت ${toAr(answered)} من ${toAr(N)} • صحيح ${toAr(correct)}`;
       }
 
       function renderCard() {
