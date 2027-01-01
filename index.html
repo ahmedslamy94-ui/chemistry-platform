@@ -476,6 +476,7 @@
         <span><span class="lg bad">✗</span> خطأ</span>
         <span><span class="lg cur">٢</span> الحالي</span>
         <span><span class="inline-block w-3 h-3 rounded bg-slate-300 align-middle"></span> لم يُجب</span>
+        <span>• للتنقل: أسهم لوحة المفاتيح</span>
       </div>
     </section>
 
@@ -680,7 +681,7 @@
           const b = document.createElement('button');
           b.className = 'sq' + (i === state.cur ? ' cur' : state.answers[i] === null ? '' : isOk(i) ? ' ok' : ' bad');
           b.textContent = toAr(i + 1);
-          b.setAttribute('aria-label', 'السؤال ' + toAr(i + 1));
+          b.setAttribute('aria-label', 'السؤال ' + toAr(i + 1)); b.dataset.i = i;
           b.setAttribute('data-tip', 'السؤال ' + toAr(i + 1));
           b.style.setProperty('--c', chOf(i).c);
           b.onclick = () => { state.cur = i; state.showResult = false; save(); render(); };
@@ -767,6 +768,41 @@
       }
       document.getElementById('resetBtn').onclick = () => { if (confirm('هل تريد بدء التدريب من البداية؟ ستُحذف الإجابات المحفوظة.')) reset(); };
       render();
+    // التنقل بالأسهم: داخل شبكة الأرقام (يمين/يسار = سؤال قبله/بعده بحسب اتجاه الصفحة، أعلى/أسفل = صف فوق/تحت)،
+    // وفي بطاقة السؤال (أعلى/أسفل بين الخيارات، يسار/يمين بين الأسئلة). وعند الإجابة تتمرّر الصفحة بالأسهم.
+    document.addEventListener('keydown', function (e) {
+      const view = document.getElementById('trainingView');
+      if (!view || view.hidden || e.altKey || e.ctrlKey || e.metaKey) return;
+      const t = e.target;
+      if (t && t.closest && t.closest('input, textarea, select, [contenteditable]')) return;
+      if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].indexOf(e.key) === -1) return;
+      if (t && t.closest && t.closest('#grid')) {
+        const step = { ArrowRight: -1, ArrowLeft: 1, ArrowDown: 15, ArrowUp: -15 }[e.key];
+        const next = +t.dataset.i + step;
+        e.preventDefault();
+        if (next < 0 || next >= N) return;
+        state.cur = next; state.showResult = false; save(); render();
+        const sq = document.querySelector('#grid .sq[data-i="' + next + '"]');
+        if (sq) sq.focus();
+        return;
+      }
+      if (state.showResult) return;
+      if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+        const next = state.cur + (e.key === 'ArrowLeft' ? 1 : -1);
+        e.preventDefault();
+        if (next < 0 || next >= N) return;
+        state.cur = next; save(); render();
+        return;
+      }
+      const opts = Array.prototype.slice.call(document.querySelectorAll('#opts .opt:not(:disabled)'));
+      if (!opts.length) return; // السؤال مُجاب: يتمرّر المتصفح الصفحة بالأسهم
+      e.preventDefault();
+      let idx = opts.indexOf(document.activeElement);
+      if (idx === -1) idx = e.key === 'ArrowDown' ? -1 : opts.length;
+      const target = opts[Math.max(0, Math.min(opts.length - 1, idx + (e.key === 'ArrowDown' ? 1 : -1)))];
+      target.focus();
+      target.scrollIntoView({ block: 'nearest' });
+    });
     })();
   </script>
   <script src="data.js"></script>
