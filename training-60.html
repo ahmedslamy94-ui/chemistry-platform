@@ -29,7 +29,15 @@
     .t-q { animation: tQ .7s ease-out both; }
     @keyframes tPage { 0% { opacity: 0; transform: scale(1.03); } 100% { opacity: 1; transform: scale(1); } }
     @keyframes tQ { 0% { opacity: 0; transform: scale(1.03); } 100% { opacity: 1; transform: scale(1); } }
-    @media (prefers-reduced-motion: reduce) { body, .t-q { animation: none; } }
+    @media (prefers-reduced-motion: reduce) { body, .t-q, .dock, .sq, .dock button { animation: none; transition: none; } }
+    .sq { position: relative; transition: transform .18s cubic-bezier(.2,.8,.2,1), background-color .2s, color .2s; }
+    .sq:hover { transform: scale(1.22); z-index: 2; outline: none; }
+    [data-tip]::after { content: attr(data-tip); position: absolute; bottom: 125%; left: 50%; transform: translateX(-50%) translateY(6px); opacity: 0; white-space: nowrap; background: #0f172a; color: #fff; font: 700 11px 'Mada', sans-serif; padding: 3px 7px; border-radius: 6px; pointer-events: none; transition: opacity .15s, transform .15s; }
+    [data-tip]:hover::after { opacity: 1; transform: translateX(-50%) translateY(0); }
+    .dock { animation: dockUp .6s ease-out both; }
+    .dock button { position: relative; transition: transform .18s cubic-bezier(.2,.8,.2,1); }
+    .dock button:hover:not(:disabled) { transform: translateY(-4px) scale(1.08); }
+    @keyframes dockUp { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
   </style>
 </head>
 <body class="min-h-screen">
@@ -77,6 +85,7 @@
         b.className = 'sq' + (i === state.cur ? ' cur' : state.answers[i] === null ? '' : isOk(i) ? ' ok' : ' bad');
         b.textContent = toAr(i + 1);
         b.setAttribute('aria-label', 'السؤال ' + toAr(i + 1));
+        b.setAttribute('data-tip', 'السؤال ' + toAr(i + 1));
         b.onclick = () => { state.cur = i; state.showResult = false; save(); render(); };
         g.appendChild(b);
       }
@@ -131,9 +140,9 @@
           }).join('')}
         </div>
         <div id="fb" class="sub text-sm mt-3 font-bold min-h-[1.5rem]">${answered ? (picked === it.ans ? 'إجابة صحيحة ✓' : `إجابة خاطئة. الصحيح: ${AR[it.ans]}) ${it.opts[it.ans]}`) : ''}</div>
-        <div class="flex justify-between gap-2 mt-4">
-          <button id="prev" class="sub px-4 py-2 rounded-xl border border-slate-300 font-bold" ${i === 0 ? 'disabled style="opacity:.4"' : ''}>السابق</button>
-          <button id="next" class="sub px-4 py-2 rounded-xl bg-sky-700 text-white font-bold">${i === N - 1 ? 'عرض النتيجة' : 'التالي'}</button>
+        <div class="dock flex justify-between gap-2 mt-4 p-1.5 rounded-full border border-slate-200 bg-white">
+          <button id="prev" data-tip="السؤال السابق" class="sub px-4 py-2 rounded-full border border-slate-300 font-bold" ${i === 0 ? 'disabled style="opacity:.4"' : ''}>السابق</button>
+          <button id="next" data-tip="السؤال التالي" class="sub px-4 py-2 rounded-full bg-sky-700 text-white font-bold">${i === N - 1 ? 'عرض النتيجة' : 'التالي'}</button>
         </div>`;
 
       card.querySelectorAll('#opts button').forEach(b => b.onclick = () => {
