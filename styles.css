@@ -682,16 +682,24 @@ html.dark .flask-mini { color: #e0f2fe; background: linear-gradient(150deg, rgba
 
 /* ===== المزج المعتمد: شريط متحرك، توهج، أزرار بظل صلب (شاشة الترحيب فقط) ===== */
 .welcome-ticker {
-  width: 100%; overflow: hidden; border-radius: 999px;
+  width: 100%; overflow: hidden; border-radius: 999px; direction: ltr;
   background: #fde047; color: #0a0f1c; border: 2px solid #0a0f1c;
   box-shadow: 4px 4px 0 #6366f1;
+  position: relative;
 }
+/* حواف ناعمة: تذوب الكلمات تدريجياً عند طرفي الكبسولة بدل القطع المفاجئ */
+.welcome-ticker::before, .welcome-ticker::after {
+  content: ""; position: absolute; top: 0; bottom: 0; width: 46px; z-index: 2; pointer-events: none;
+}
+.welcome-ticker::before { left: 0; background: linear-gradient(90deg, #fde047, rgba(253, 224, 71, 0)); }
+.welcome-ticker::after { right: 0; background: linear-gradient(270deg, #fde047, rgba(253, 224, 71, 0)); }
 .welcome-ticker-track {
+  direction: ltr; /* الترتيب من اليسار: بدون هذا تُرسم المسافة خارج الكبسولة فيختفي النص */
   display: flex; width: max-content; padding: 8px 0;
   font-weight: 900; font-size: 14px; white-space: nowrap;
   animation: welcomeTicker 28s linear infinite;
 }
-.welcome-ticker-track span { padding: 0 28px; }
+.welcome-ticker-track span { padding: 0 28px; direction: rtl; }
 @keyframes welcomeTicker { from { transform: translateX(-50%); } to { transform: translateX(0); } }
 @media (prefers-reduced-motion: reduce) {
   .welcome-ticker-track { animation: none; }
