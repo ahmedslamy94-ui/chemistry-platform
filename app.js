@@ -675,7 +675,8 @@
     })();
 
     function openChapterFromWelcome(id) {
-      goFromWelcome(() => selectChapter(id));
+      const prev = activeChapterId;
+      goFromWelcome(() => selectChapter(id, id === prev ? 0 : (id > prev ? 1 : -1)));
     }
 
     function openQuizFromWelcome(chId, qIdx) {
@@ -1029,4 +1030,20 @@
   });
   document.documentElement.addEventListener('mouseleave', () => { if (currentParent) { release(currentParent); currentParent = null; } });
   window.addEventListener('blur', () => { if (currentParent) { release(currentParent); currentParent = null; } });
+})();
+
+/* شريط الفصول في الواجهة: تكبير الأيقونة القريبة من المؤشر كما في شريط الأدوات */
+(function () {
+  const row = document.querySelector('.chap-row');
+  if (!row || (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
+  const items = () => [...row.querySelectorAll(':scope > .chap-sq')];
+  row.addEventListener('mousemove', e => {
+    items().forEach(el => {
+      const r = el.getBoundingClientRect();
+      const d = Math.abs(e.clientX - (r.left + r.width / 2));
+      const k = Math.exp(-Math.pow(d / 90, 2));
+      el.style.transform = `translateY(${(-10 * k).toFixed(1)}px) scale(${(1 + 0.3 * k).toFixed(3)})`;
+    });
+  });
+  row.addEventListener('mouseleave', () => items().forEach(el => { el.style.transform = ''; }));
 })();
