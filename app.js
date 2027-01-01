@@ -581,8 +581,9 @@
     };
 
     function vlColor(v) {
-      const map = { ch1: '#0284c7', ch2: '#059669', ch3: '#7c3aed', ch4: '#ea580c', ch5: '#db2777' };
-      return map[v.id] || '#0f766e';
+      // اللون الأساسي للفيديو هو لون فصله نفسه من بيانات الفصول
+      const ch = CHAPTERS.find(c => c.id === v.chapter);
+      return (ch && ch.theme && ch.theme.primary) || '#0f766e';
     }
 
     function setVideoLibraryIndex(i) {
