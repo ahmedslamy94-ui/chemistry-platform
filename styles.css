@@ -978,38 +978,3 @@ html.dark .train-glass { color: #67e8f9; background: linear-gradient(135deg, rgb
   .train-card::before { animation: none; display: none; }
 }
 
-/* بطاقة التدريب (الخيار أ): أيقونة زجاجية عريضة تحمل كبسولة صفراء متحركة */
-.train-strip {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  height: 52px;
-  padding: 0 10px;
-  border-radius: 15px;
-  background: linear-gradient(135deg, rgba(255, 255, 255, .75), rgba(255, 255, 255, .15));
-  border: 1px solid rgba(255, 255, 255, .7);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .9), 0 6px 18px rgba(14, 165, 233, .3);
-}
-html.dark .train-strip { background: linear-gradient(135deg, rgba(255, 255, 255, .22), rgba(255, 255, 255, .04)); }
-.train-strip .train-glass { width: 34px; height: 34px; border-radius: 11px; }
-.train-strip .train-glass svg { width: 20px; height: 20px; }
-.train-mini {
-  position: relative;
-  flex: 1;
-  min-width: 0;
-  height: 26px;
-  overflow: hidden;
-  direction: ltr;
-  border-radius: 999px;
-  background: #fde047;
-  color: #0a0f1c;
-  border: 1.5px solid #0a0f1c;
-  box-shadow: 2px 2px 0 #6366f1;
-}
-.train-mini::before, .train-mini::after { content: ""; position: absolute; top: 0; bottom: 0; width: 18px; z-index: 2; pointer-events: none; }
-.train-mini::before { left: 0; background: linear-gradient(90deg, #fde047, rgba(253, 224, 71, 0)); }
-.train-mini::after { right: 0; background: linear-gradient(270deg, #fde047, rgba(253, 224, 71, 0)); }
-.train-mini-track { display: flex; width: max-content; height: 100%; align-items: center; direction: rtl; animation: trainMiniMove 22s linear infinite; }
-.train-mini-track span { padding: 0 14px; font: 800 11px/24px 'Mada', 'Cairo', sans-serif; white-space: nowrap; }
-@keyframes trainMiniMove { from { transform: translateX(-50%); } to { transform: translateX(0); } }
-@media (prefers-reduced-motion: reduce) { .train-mini-track { animation: none; } }
