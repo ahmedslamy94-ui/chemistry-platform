@@ -1024,3 +1024,18 @@ html.dark .train-glass { color: #67e8f9; background: linear-gradient(135deg, rgb
 @keyframes tQ { 0% { opacity: 0; transform: scale(1.03); } 100% { opacity: 1; transform: scale(1); } }
 @keyframes dockUp { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { #trainingView, #trainingView .t-q, #trainingView .dock, #trainingView .sq, #trainingView .dock button { animation: none; transition: none; } }
+
+/* ===== التدريب: خلفية زجاجية داكنة شفافة (الخيار ٢) ===== */
+#trainingView { background: rgba(15, 23, 42, 0.45) !important; -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); border: 0.5px solid rgba(255, 255, 255, 0.18); color: #f8fafc; }
+#trainingView section.bg-white, #trainingView section { background: rgba(15, 23, 42, 0.35) !important; border-color: rgba(255, 255, 255, 0.18) !important; -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+#trainingView .ch-card { background: var(--soft, rgba(2, 132, 199, 0.12)) !important; }
+#trainingView .opt { background: rgba(15, 23, 42, 0.35); color: #f8fafc; border-color: rgba(255, 255, 255, 0.2); }
+#trainingView .opt.ok, #trainingView .opt.bad { background: rgba(255, 255, 255, 0.92) !important; color: #0f172a !important; border-color: #000 !important; }
+#trainingView .dock { background: rgba(15, 23, 42, 0.35) !important; border-color: rgba(255, 255, 255, 0.18) !important; }
+#trainingView .bar { background: rgba(255, 255, 255, 0.15); }
+#trainingView .text-slate-600, #trainingView .text-slate-700, #trainingView .text-slate-800 { color: #cbd5e1 !important; }
+#trainingView .text-slate-900, #trainingView .text-slate-950 { color: #f8fafc !important; }
+#trainingView .text-sky-700 { color: #7dd3fc !important; }
+#trainingView .border-slate-300, #trainingView .border-slate-200 { border-color: rgba(255, 255, 255, 0.2) !important; }
+#trainingView .dock button[id="prev"], #trainingView .dock button[id="next"] { color: #f8fafc; }
+#trainingView .dock button[id="prev"] { border-color: rgba(255, 255, 255, 0.3) !important; }
