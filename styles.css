@@ -543,6 +543,7 @@ html.dark .chap-pop small { color: #b8bfcd; background: rgba(148, 163, 184, .12)
 
 /* ===== شاشة الترحيب: خلفية داكنة بإضاءة وشبكة ناعمة وشعار زجاجي ===== */
 .welcome-stage {
+  color: #e2e8f0;
   --glass-bg: rgba(16, 22, 36, .72);
   --glass-border: rgba(148, 163, 184, .18);
   --card-bg: rgba(255, 255, 255, .045);
@@ -577,6 +578,10 @@ html.dark .chap-pop small { color: #b8bfcd; background: rgba(148, 163, 184, .12)
 .welcome-stage .text-muted-dyn { color: #94a3b8 !important; }
 .welcome-stage .surface-subtle { background-color: rgba(255, 255, 255, .05) !important; }
 .welcome-stage .icon-line { stroke: currentColor; }
+/* أيقونات الكبسولات على شاشة الترحيب: الخلفية داكنة دائماً لضمان التباين في الوضع النهاري */
+.welcome-stage .cap-ico { background: #0f172a !important; border-color: #e2e8f0; box-shadow: 3px 3px 0 #0284c7; }
+.welcome-stage .cap-card:hover .cap-ico,
+.welcome-stage .cap-card:focus-within .cap-ico { background: #0f172a !important; }
 .flask-glass {
   position: relative; color: #e0f2fe;
   background: linear-gradient(150deg, rgba(255, 255, 255, .26), rgba(255, 255, 255, .05) 55%, rgba(56, 189, 248, .12));
