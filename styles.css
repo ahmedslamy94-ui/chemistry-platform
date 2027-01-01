@@ -930,3 +930,50 @@ html.dark .w-hl::before { background:linear-gradient(180deg,rgba(255,255,255,.14
   .enter-h-next, .enter-h-prev, .enter-v { animation: none !important; }
   .w-hl { transition: none; }
 }
+
+/* بطاقة تدريب 60 سؤالاً: إضاءة شريطية تمر على البطاقة + أيقونة زجاجية */
+.train-card {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  border-color: rgba(14, 165, 233, .55);
+  background: linear-gradient(135deg, rgba(14, 165, 233, .14), rgba(99, 102, 241, .10));
+  box-shadow: 0 10px 28px rgba(14, 165, 233, .16);
+}
+.train-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(100deg, transparent 32%, rgba(255, 255, 255, .6) 50%, transparent 68%);
+  transform: translateX(-120%);
+  animation: trainSheen 3.6s ease-in-out infinite;
+  pointer-events: none;
+}
+@keyframes trainSheen {
+  0%, 35% { transform: translateX(-120%); }
+  100% { transform: translateX(120%); }
+}
+html.dark .train-card {
+  background: linear-gradient(135deg, rgba(34, 211, 238, .14), rgba(99, 102, 241, .16));
+  border-color: rgba(34, 211, 238, .45);
+}
+.train-glass {
+  flex: 0 0 auto;
+  width: 46px;
+  height: 46px;
+  border-radius: 15px;
+  display: grid;
+  place-items: center;
+  color: #0369a1;
+  background: linear-gradient(135deg, rgba(255, 255, 255, .75), rgba(255, 255, 255, .15));
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, .7);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .9), 0 6px 18px rgba(14, 165, 233, .3);
+}
+html.dark .train-glass { color: #67e8f9; background: linear-gradient(135deg, rgba(255, 255, 255, .22), rgba(255, 255, 255, .04)); }
+.train-glass svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+@media (prefers-reduced-motion: reduce) {
+  .train-card::before { animation: none; display: none; }
+}
