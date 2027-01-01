@@ -209,12 +209,10 @@
           📚 المصطلحات (ص ١٨٨)
         </button>
         <div class="flex items-center rounded-xl border border-slate-300/60 dark:border-slate-700 overflow-hidden">
-          <button onclick="changeFontSize(-1)" title="تصغير الخط" class="px-2.5 py-2 surface-card hover:bg-slate-200/50 text-xs font-bold">أ-</button>
-          <button onclick="changeFontSize(1)" title="تكبير الخط" class="px-2.5 py-2 surface-card hover:bg-slate-200/50 text-xs font-bold border-r border-slate-300/60 dark:border-slate-700">أ+</button>
+          <button onclick="changeFontSize(-1)" title="تصغير الخط" aria-label="تصغير الخط" class="w-10 h-10 flex items-center justify-center surface-card hover:bg-slate-200/50 text-lg font-bold">−</button>
+          <button onclick="changeFontSize(1)" title="تكبير الخط" aria-label="تكبير الخط" class="w-10 h-10 flex items-center justify-center surface-card hover:bg-slate-200/50 text-lg font-bold border-r border-slate-300/60 dark:border-slate-700">+</button>
         </div>
-        <button onclick="toggleDarkMode()" id="themeToggleBtn" title="تبديل الوضع الليلي والنهاري" class="btn-3d px-3 py-2 rounded-xl surface-card border text-xs font-bold">
-          🌙 ليلي
-        </button>
+        <button onclick="toggleDarkMode()" id="themeToggleBtn" title="تبديل الوضع الليلي والنهاري" aria-label="تبديل الوضع الليلي والنهاري" class="btn-3d w-10 h-10 flex items-center justify-center rounded-xl surface-card border"><svg viewBox="0 0 24 24" aria-hidden="true" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
         <button onclick="window.print()" class="btn-3d px-3 py-2 rounded-xl surface-card border text-xs font-bold">
           🖨️ طباعة
         </button>
