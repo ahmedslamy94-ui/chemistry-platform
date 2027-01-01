@@ -851,3 +851,47 @@ html.dark .vl-play:hover { box-shadow: 5px 5px 0 #e2e8f0; }
 /* الشريط العلوي شفاف: تظهر الخلفية المتحركة من خلفه مع ضبابية خفيفة للقراءة */
 header.glass-panel { background: rgba(20, 23, 32, 0.22) !important; }
 html:not(.dark) header.glass-panel { background: rgba(255, 255, 255, 0.3) !important; }
+
+/* ===== شفافية وضبابية موحدة: البطاقات والانبثاقات والأيقونات والواجهة الرئيسية ===== */
+.surface-card, .surface-subtle, #chapterCardsGrid > button, article.surface-card,
+.vl-card, .vl-stage, .vl-nav-btn {
+  background-color: rgba(255, 255, 255, 0.55) !important;
+  backdrop-filter: blur(14px) saturate(140%);
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
+}
+html.dark .surface-card, html.dark .surface-subtle, html.dark #chapterCardsGrid > button, html.dark article.surface-card,
+html.dark .vl-card, html.dark .vl-stage, html.dark .vl-nav-btn {
+  background-color: rgba(24, 27, 38, 0.5) !important;
+}
+
+/* الانبثاقات: زجاج داكن/فاتح شفاف مع ضبابية */
+.cap-pop, .chap-pop {
+  background: rgba(255, 255, 255, 0.6) !important;
+  backdrop-filter: blur(18px) saturate(150%);
+  -webkit-backdrop-filter: blur(18px) saturate(150%);
+}
+html.dark .cap-pop, html.dark .chap-pop,
+.welcome-stage .cap-pop, .welcome-stage .chap-pop {
+  background: rgba(16, 20, 30, 0.55) !important;
+}
+.cap-head { background: rgba(255, 255, 255, 0.5) !important; backdrop-filter: blur(10px); }
+html.dark .cap-head, .welcome-stage .cap-head { background: rgba(16, 20, 30, 0.45) !important; }
+
+/* الأيقونات: خلفية زجاجية شفافة مع ضبابية (الإطار والظل الصلب يبقيان) */
+.cap-ico, .icon-tier-detail, .icon-tier-sub, .flask-mini {
+  background-color: rgba(255, 255, 255, 0.35) !important;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+html.dark .cap-ico, html.dark .icon-tier-detail, html.dark .icon-tier-sub {
+  background-color: rgba(15, 23, 42, 0.35) !important;
+}
+.icon-tier-primary, .icon-tier-primary-chapter, .icon-tier-primary-indigo { opacity: .9; }
+.welcome-stage .cap-ico { background: rgba(15, 23, 42, 0.4) !important; backdrop-filter: blur(10px); }
+.chap-sq { opacity: .92; backdrop-filter: blur(6px); }
+
+/* الواجهة الرئيسية: لوحة التقدم زجاجية */
+#progressPanel { background: rgba(15, 23, 42, 0.45) !important; backdrop-filter: blur(16px) saturate(140%); -webkit-backdrop-filter: blur(16px) saturate(140%); }
+
+/* الشريط العلوي والتذييل */
+header.glass-panel { backdrop-filter: blur(16px) saturate(140%); -webkit-backdrop-filter: blur(16px) saturate(140%); }
