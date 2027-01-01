@@ -907,3 +907,42 @@
   build();
   if (reduce) frame(performance.now()); else start();
 })();
+
+/* تقسيم النص إلى كلمات قابلة للإشارة (تمييز عند المرور بالفأرة) */
+(function () {
+  const SKIP = 'button,input,textarea,select,script,style,svg,code,pre,.no-wrap-words,.w-hl';
+  function wrapRoot(root) {
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    const nodes = [];
+    while (walker.nextNode()) {
+      const n = walker.currentNode;
+      if (!n.nodeValue || !/\S/.test(n.nodeValue)) continue;
+      const parent = n.parentElement;
+      if (!parent || parent.closest(SKIP)) continue;
+      if (getComputedStyle(parent).webkitBackgroundClip === 'text' || getComputedStyle(parent).backgroundClip === 'text') continue;
+      nodes.push(n);
+    }
+    nodes.forEach(n => {
+      const frag = document.createDocumentFragment();
+      n.nodeValue.split(/(\s+)/).forEach(part => {
+        if (!part) return;
+        if (/^\s+$/.test(part)) { frag.appendChild(document.createTextNode(part)); return; }
+        const sp = document.createElement('span');
+        sp.className = 'w-hl';
+        sp.textContent = part;
+        frag.appendChild(sp);
+      });
+      n.parentNode.replaceChild(frag, n);
+    });
+  }
+  let queued = false;
+  function schedule() {
+    if (queued) return;
+    queued = true;
+    requestAnimationFrame(() => { queued = false; wrapRoot(document.getElementById('mainPlatformTop') || document.body); });
+  }
+  window.addEventListener('DOMContentLoaded', schedule);
+  new MutationObserver(muts => {
+    if (muts.some(m => [...m.addedNodes].some(n => !(n.nodeType === 1 && n.classList.contains('w-hl')) && !(n.nodeType === 3 && !/\S/.test(n.nodeValue))))) schedule();
+  }).observe(document.body, { childList: true, subtree: true });
+})();
