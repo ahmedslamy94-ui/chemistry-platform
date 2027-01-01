@@ -629,11 +629,11 @@
 
 
     const LESSON_VIDEOS = [
-      { id: "ch1", chapter: 1, title: "الوحدة 1: مقدمة في علم الكيمياء", src: "ch1.mp4" },
-      { id: "ch2", chapter: 2, title: "الوحدة 2: المادة، الخواص والتغيرات", src: "ch2.mp4" },
-      { id: "ch3", chapter: 3, title: "الوحدة 3: تركيب الذرة", src: "ch3.mp4" },
-      { id: "ch4", chapter: 4, title: "الوحدة 4: التفاعلات الكيميائية", src: "ch4.mp4" },
-      { id: "ch5", chapter: 5, title: "الوحدة 5: المول", src: "ch5.mp4" },
+      { id: "ch1", skip: 7.4, chapter: 1, title: "الوحدة 1: مقدمة في علم الكيمياء", src: "ch1.mp4" },
+      { id: "ch2", skip: 7.4, chapter: 2, title: "الوحدة 2: المادة، الخواص والتغيرات", src: "ch2.mp4" },
+      { id: "ch3", skip: 7.4, chapter: 3, title: "الوحدة 3: تركيب الذرة", src: "ch3.mp4" },
+      { id: "ch4", skip: 7.4, chapter: 4, title: "الوحدة 4: التفاعلات الكيميائية", src: "ch4.mp4" },
+      { id: "ch5", skip: 7.4, chapter: 5, title: "الوحدة 5: المول", src: "ch5.mp4" },
       { id: "exam-intro", chapter: null, title: "تعريف بالاختبار النهائي - كيمياء 1", src: "exam-intro.mp4" },
       { id: "exam-review", chapter: null, title: "مراجعة المنهج والأسئلة المحاكية للاختبار النهائي", src: "exam-review.mp4" },
       { id: "general-review", chapter: null, title: "مراجعة عامة للكيمياء", src: "general-review.mp4" }

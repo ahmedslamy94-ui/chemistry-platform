@@ -552,6 +552,8 @@
       document.getElementById('videoTitle').textContent = v.title;
       player.src = v.src;
       modal.classList.remove('hidden');
+      // تخطي شاشة العنوان الخاطئة في بداية فيديوهات الوحدات
+      player.onloadedmetadata = () => { if (v.skip) player.currentTime = v.skip; };
       player.load();
       player.play().catch(() => {});
     }
@@ -1144,7 +1146,7 @@ applyRoute();
     const el = e.target && e.target.closest && e.target.closest('button, a, [role="button"], [onclick], .sq, .opt, .chap-sq, .cap-card, .train-card, .chap-card');
     if (!el || el.disabled) return;
     const type = kind(el);
-    play(type);
+    if (!el.closest('#opts')) play(type);
     setTimeout(function () { const t = liveOf(el); if (t) flash(t, type); }, 0);
   }, true);
   document.addEventListener('keydown', function (e) {
