@@ -51,8 +51,8 @@
       <!-- شعار منصة الكيمياء القابل للنقر للدخول المباشر -->
       <div class="flex flex-col items-center space-y-3 pt-1">
         <button id="logo-intro-btn" onclick="location.href='intro-video.html'" title="الفيديو التعريفي بالمنصة"
-          class="flask-glass group w-24 h-24 rounded-3xl overflow-hidden p-0 flex items-center justify-center animate-float-slow hover:scale-105 transition">
-          <video id="logo-intro" src="media/intro.mp4" class="w-full h-full object-cover" autoplay muted loop playsinline preload="auto" aria-label="فيديو تعريفي بمنصة الكيمياء"></video>
+          class="flask-glass group rounded-3xl overflow-hidden p-0 flex items-center justify-center animate-float-slow hover:scale-105 transition" style="width:min(22rem,86vw);aspect-ratio:16/9;">
+          <video id="logo-intro" src="media/intro.mp4" class="w-full h-full object-contain" autoplay muted loop playsinline preload="auto" aria-label="فيديو تعريفي بمنصة الكيمياء"></video>
         </button>
         <div id="logo-popup" aria-hidden="true" style="display:none;position:fixed;inset:0;z-index:100;align-items:center;justify-content:center;background:rgba(2,6,23,.62);pointer-events:none;">
           <video id="logo-popup-video" src="media/intro.mp4" controls playsinline preload="auto" style="pointer-events:auto;max-width:min(92vw,1100px);max-height:82vh;width:auto;height:auto;border-radius:1.25rem;background:#000;box-shadow:0 20px 60px rgba(0,0,0,.5);"></video>
