@@ -18,6 +18,14 @@
       el.classList.add('page-enter');
     }
 
+    /* انتقال موجّه: أفقي (للفصول والفيديو) أو عمودي (للتبويبات) */
+    function slideEnter(el, cls) {
+      if (!el) return;
+      el.classList.remove('enter-h-next', 'enter-h-prev', 'enter-v', 'page-enter');
+      void el.offsetWidth;
+      el.classList.add(cls);
+    }
+
     function enterPlatform() {
       const welcome = document.getElementById('welcomeOverlay');
       if (!welcome) return;
@@ -241,9 +249,10 @@
       `).join('') || `<p class="text-center text-muted-dyn col-span-2 py-4">لا توجد مصطلحات مطابقة.</p>`;
     }
 
-    function selectChapter(id) {
+    function selectChapter(id, dir) {
       activeChapterId = id;
-      replayEnter(document.getElementById('activeChapterSection'));
+      if (dir) slideEnter(document.getElementById('activeChapterSection'), dir > 0 ? 'enter-h-next' : 'enter-h-prev');
+      else replayEnter(document.getElementById('activeChapterSection'));
       renderScrollRail();
       const ch = CHAPTERS.find(c => c.id === id);
       applyChapterTheme(ch);
@@ -268,7 +277,7 @@
 
     function navigateChapter(delta) {
       const next = activeChapterId + delta;
-      if (next >= 1 && next <= CHAPTERS.length) selectChapter(next);
+      if (next >= 1 && next <= CHAPTERS.length) selectChapter(next, delta);
     }
 
     const VIEW_BTN_ON = "px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition ch-dyn-bg shadow font-sub-heading";
@@ -285,7 +294,7 @@
 
     function switchView(view) {
       currentView = view;
-      replayEnter(document.getElementById('chapterContentContainer'));
+      slideEnter(document.getElementById('chapterContentContainer'), 'enter-v');
       syncViewButtons();
       if (view === 'chapters') { renderChaptersList(); return; }
       renderActiveChapter();
@@ -594,6 +603,7 @@
 
     function stepVideoLibrary(step) {
       setVideoLibraryIndex(vlIndex + step);
+      slideEnter(document.querySelector('#videoLibraryList .vl-stage'), step > 0 ? 'enter-h-next' : 'enter-h-prev');
     }
 
     function renderVideoLibrary() {
@@ -908,9 +918,16 @@
   if (reduce) frame(performance.now()); else start();
 })();
 
-/* تقسيم النص إلى كلمات قابلة للإشارة (تمييز عند المرور بالفأرة) */
+/* تقسيم النص إلى كلمات قابلة للإشارة، وتكبير متدرج للكلمات القريبة من المؤشر */
 (function () {
   const SKIP = 'button,input,textarea,select,script,style,svg,code,pre,.no-wrap-words,.w-hl';
+  const MAX = 0.2, RANGE = 120, LIFT = 4;
+  const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const state = new WeakMap();
+  const active = new Set();
+  let raf = 0;
+  let currentParent = null;
+
   function wrapRoot(root) {
     const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
     const nodes = [];
@@ -919,7 +936,10 @@
       if (!n.nodeValue || !/\S/.test(n.nodeValue)) continue;
       const parent = n.parentElement;
       if (!parent || parent.closest(SKIP)) continue;
-      if (getComputedStyle(parent).webkitBackgroundClip === 'text' || getComputedStyle(parent).backgroundClip === 'text') continue;
+      const cs = getComputedStyle(parent);
+      if (cs.backgroundClip === 'text' || cs.webkitBackgroundClip === 'text') continue;
+      // لا نقسم النص داخل عناصر الشبكة أو الصفوف المرنة حتى لا تتغير المسافات
+      if (/flex|grid/.test(cs.display)) continue;
       nodes.push(n);
     }
     nodes.forEach(n => {
@@ -935,14 +955,78 @@
       n.parentNode.replaceChild(frag, n);
     });
   }
+
   let queued = false;
   function schedule() {
     if (queued) return;
     queued = true;
-    requestAnimationFrame(() => { queued = false; wrapRoot(document.getElementById('mainPlatformTop') || document.body); });
+    requestAnimationFrame(() => { queued = false; wrapRoot(document.body); });
   }
   window.addEventListener('DOMContentLoaded', schedule);
   new MutationObserver(muts => {
     if (muts.some(m => [...m.addedNodes].some(n => !(n.nodeType === 1 && n.classList.contains('w-hl')) && !(n.nodeType === 3 && !/\S/.test(n.nodeValue))))) schedule();
   }).observe(document.body, { childList: true, subtree: true });
+
+  if (reduce) return;
+
+  function wordsOf(parent) {
+    return [...parent.children].filter(c => c.classList && c.classList.contains('w-hl'));
+  }
+  function paint() {
+    raf = 0;
+    let moving = false;
+    [...active].forEach(el => {
+      const st = state.get(el);
+      st.cur += (st.target - st.cur) * 0.2;
+      if (Math.abs(st.target - st.cur) < 0.002) st.cur = st.target;
+      const k = (st.cur - 1) / MAX;
+      el.style.transform = st.cur === 1 ? '' : `translateY(${(-k * LIFT).toFixed(2)}px) scale(${st.cur.toFixed(3)})`;
+      el.classList.toggle('hot', st.hot && st.cur > 1.05);
+      if (st.cur === st.target) {
+        if (st.target === 1) { active.delete(el); el.classList.remove('hot'); el.style.transform = ''; }
+      } else moving = true;
+    });
+    if (moving) raf = requestAnimationFrame(paint);
+  }
+  function kick() { if (!raf) raf = requestAnimationFrame(paint); }
+
+  function aim(x, parent) {
+    let best = null, bestK = -1;
+    wordsOf(parent).forEach(el => {
+      let st = state.get(el);
+      if (!st) { st = { cur: 1, target: 1, hot: false }; state.set(el, st); }
+      const r = el.getBoundingClientRect();
+      const d = Math.abs(x - (r.left + r.width / 2));
+      const k = Math.exp(-Math.pow(d / RANGE, 2));
+      st.target = 1 + MAX * k;
+      st.hot = false;
+      active.add(el);
+      if (k > bestK) { bestK = k; best = el; }
+    });
+    if (best) state.get(best).hot = true;
+    kick();
+  }
+  function release(parent) {
+    wordsOf(parent).forEach(el => {
+      const st = state.get(el);
+      if (!st) return;
+      st.target = 1; st.hot = false;
+      active.add(el);
+    });
+    kick();
+  }
+
+  document.addEventListener('pointermove', e => {
+    if (e.pointerType === 'touch') return;
+    const t = e.target instanceof Element ? e.target.closest('.w-hl') : null;
+    let parent = t ? t.parentElement : null;
+    if (!parent && currentParent && currentParent.contains(e.target)) parent = currentParent;
+    if (parent !== currentParent) {
+      if (currentParent) release(currentParent);
+      currentParent = parent;
+    }
+    if (parent) aim(e.clientX, parent);
+  });
+  document.documentElement.addEventListener('mouseleave', () => { if (currentParent) { release(currentParent); currentParent = null; } });
+  window.addEventListener('blur', () => { if (currentParent) { release(currentParent); currentParent = null; } });
 })();

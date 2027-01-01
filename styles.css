@@ -899,8 +899,19 @@ header.glass-panel { backdrop-filter: blur(16px) saturate(140%); -webkit-backdro
 /* السحب الأفقي للتنقل بين الوحدات في مكتبة الفيديو */
 .vl-stage { touch-action: pan-y; user-select: none; cursor: grab; }
 
-/* تمييز الكلمة عند الإشارة (الخيار 2: بطاقة صغيرة بإطار وظل صلب) */
-.w-hl { display:inline-block; padding:0 3px; border-radius:6px; border:2px solid transparent; transition:transform .18s ease, background-color .18s ease, border-color .18s ease, box-shadow .18s ease; cursor:default; }
-.w-hl:hover, .w-hl:focus-visible { background:#ffffff; color:#0f172a; border-color:#0f172a; box-shadow:3px 3px 0 var(--accent); transform:translateY(-2px) scale(1.08); font-weight:700; outline:none; }
-html.dark .w-hl:hover, html.dark .w-hl:focus-visible { background:#0f172a; color:#f4f5fa; border-color:#f4f5fa; }
-@media (prefers-reduced-motion: reduce) { .w-hl { transition:none; } }
+/* تمييز الكلمة عند الإشارة: تكبير متدرج مع ارتفاع خفيف وخلفية ناعمة */
+.w-hl { position:relative; display:inline-block; padding:0 3px; border-radius:10px; transform-origin:50% 100%; will-change:transform; transition:background-color .25s ease, color .25s ease, box-shadow .25s ease; cursor:default; }
+.w-hl.hot { background:linear-gradient(180deg,#ffffff,#f0f9ff); color:#075985; box-shadow:0 8px 18px rgba(2,132,199,.18), inset 0 -2px 0 #0284c7; }
+html.dark .w-hl.hot { background:linear-gradient(180deg,rgba(255,255,255,.14),rgba(255,255,255,.06)); color:#7dd3fc; box-shadow:0 8px 18px rgba(0,0,0,.35), inset 0 -2px 0 #38bdf8; }
+
+/* انتقالات بين الواجهات: أفقية عند تغيير الفصل أو الفيديو، وعمودية عند تغيير التبويب */
+@keyframes enterHNext { from { opacity:0; transform:translateX(40px); } to { opacity:1; transform:none; } }
+@keyframes enterHPrev { from { opacity:0; transform:translateX(-40px); } to { opacity:1; transform:none; } }
+@keyframes enterV { from { opacity:0; transform:translateY(24px); } to { opacity:1; transform:none; } }
+.enter-h-next { animation: enterHNext .5s cubic-bezier(.2,.7,.2,1) both; }
+.enter-h-prev { animation: enterHPrev .5s cubic-bezier(.2,.7,.2,1) both; }
+.enter-v { animation: enterV .45s cubic-bezier(.2,.7,.2,1) both; }
+@media (prefers-reduced-motion: reduce) {
+  .enter-h-next, .enter-h-prev, .enter-v { animation: none !important; }
+  .w-hl { transition: none; }
+}
