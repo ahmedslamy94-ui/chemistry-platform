@@ -54,32 +54,45 @@
           class="flask-glass group w-24 h-24 rounded-3xl overflow-hidden p-0 flex items-center justify-center animate-float-slow hover:scale-105 transition">
           <video id="logo-intro" src="media/intro.mp4" class="w-full h-full object-cover" autoplay muted loop playsinline preload="auto" aria-label="فيديو تعريفي بمنصة الكيمياء"></video>
         </button>
+        <div id="logo-popup" aria-hidden="true" style="display:none;position:fixed;inset:0;z-index:100;align-items:center;justify-content:center;background:rgba(2,6,23,.62);pointer-events:none;">
+          <video id="logo-popup-video" src="media/intro.mp4" controls playsinline preload="auto" style="pointer-events:auto;max-width:min(92vw,1100px);max-height:82vh;width:auto;height:auto;border-radius:1.25rem;background:#000;box-shadow:0 20px 60px rgba(0,0,0,.5);"></video>
+        </div>
         <script>
           (function () {
             var btn = document.getElementById('logo-intro-btn');
-            var v = document.getElementById('logo-intro');
-            if (!btn || !v) return;
-            function playFull() {
-              v.loop = false;
-              v.currentTime = 0;
-              v.muted = false;
-              var p = v.play();
+            var pop = document.getElementById('logo-popup');
+            var pv = document.getElementById('logo-popup-video');
+            if (!btn || !pop || !pv) return;
+            var t = null;
+            function open() {
+              clearTimeout(t);
+              pop.style.display = 'flex';
+              pv.currentTime = 0;
+              pv.muted = false;
+              var p = pv.play();
               if (p && p.catch) {
                 p.catch(function () {
-                  // المتصفح منع الصوت قبل أي نقرة: نشغّل الفيديو كاملاً بدون صوت
-                  v.muted = true;
-                  v.play().catch(function () {});
+                  pv.muted = true;
+                  pv.play().catch(function () {});
                 });
               }
             }
-            function backToLoop() {
-              v.loop = true;
-              v.muted = true;
+            function close() {
+              clearTimeout(t);
+              pop.style.display = 'none';
+              pv.pause();
             }
-            btn.addEventListener('mouseenter', playFull);
-            btn.addEventListener('focus', playFull);
-            btn.addEventListener('mouseleave', backToLoop);
-            btn.addEventListener('blur', backToLoop);
+            function closeSoon() {
+              clearTimeout(t);
+              t = setTimeout(close, 300);
+            }
+            btn.addEventListener('mouseenter', open);
+            btn.addEventListener('focus', open);
+            btn.addEventListener('mouseleave', closeSoon);
+            btn.addEventListener('blur', close);
+            pv.addEventListener('mouseenter', function () { clearTimeout(t); });
+            pv.addEventListener('mouseleave', closeSoon);
+            document.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
           })();
         </script>
 
