@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>تدريب من 60 سؤالاً - منصة الكيمياء</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Lalezar&family=Mada:wght@400;600;700&family=Vazirmatn:wght@400;700&display=swap" rel="stylesheet" />
+  <style>
+    body { font-family: 'Vazirmatn', sans-serif; background: #f1f5f9; color: #0f172a; }
+    .heading { font-family: 'Lalezar', 'Reem Kufi', sans-serif; }
+    .sub { font-family: 'Mada', sans-serif; }
+    .grid60 { display: grid; grid-template-columns: repeat(15, minmax(0, 1fr)); gap: 4px; }
+    .sq { aspect-ratio: 1; border-radius: 6px; background: #e2e8f0; color: #334155; font: 700 11px 'Mada', sans-serif; border: 0; cursor: pointer; }
+    .sq:hover { outline: 2px solid #7dd3fc; }
+    .sq.ok { background: #16a34a; color: #fff; }
+    .sq.bad { background: #dc2626; color: #fff; }
+    .sq.cur { background: #0284c7; color: #fff; box-shadow: 0 0 0 2px #fff, 0 0 0 4px #0284c7; }
+    .opt { display: block; width: 100%; text-align: right; border: 1px solid #e2e8f0; border-radius: 12px; padding: 12px 14px; margin: 8px 0; background: #fff; font-size: 15px; cursor: pointer; }
+    .opt:hover:not(:disabled) { border-color: #7dd3fc; }
+    .opt:disabled { cursor: default; }
+    .opt.ok { border-color: #16a34a; background: #f0fdf4; }
+    .opt.bad { border-color: #dc2626; background: #fef2f2; }
+    .bar { height: 10px; background: #e2e8f0; border-radius: 99px; overflow: hidden; }
+    .bar > i { display: block; height: 100%; background: #0284c7; transition: width .3s; }
+  </style>
+</head>
+<body class="min-h-screen">
+  <main class="max-w-3xl mx-auto px-4 py-6">
+    <a href="index.html" class="sub text-sm font-bold text-sky-700">← العودة إلى منصة الكيمياء</a>
+    <h1 class="heading text-3xl sm:text-4xl mt-3">تدريب من 60 سؤالاً</h1>
+    <p class="sub text-sm text-slate-600 mt-1">مراجعة عامة لمقرر كيمياء ١ • اختر الإجابة، ثم يظهر التصحيح فوراً</p>
+
+    <section class="mt-5 bg-white rounded-2xl border border-slate-300 p-4 shadow-sm">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+        <div class="sub text-sm font-bold" id="summary">أجبت ٠ من ٦٠ • صحيح ٠</div>
+        <button id="resetBtn" class="sub text-xs font-bold text-slate-600 underline">إعادة التدريب من البداية</button>
+      </div>
+      <div class="grid60" id="grid"></div>
+      <div class="sub text-xs text-slate-600 mt-3 flex flex-wrap gap-3">
+        <span><span class="inline-block w-3 h-3 rounded bg-green-600 align-middle"></span> صحيح</span>
+        <span><span class="inline-block w-3 h-3 rounded bg-red-600 align-middle"></span> خطأ</span>
+        <span><span class="inline-block w-3 h-3 rounded bg-sky-600 align-middle"></span> الحالي</span>
+        <span><span class="inline-block w-3 h-3 rounded bg-slate-300 align-middle"></span> لم يُجب</span>
+      </div>
+    </section>
+
+    <section class="mt-5 bg-white rounded-2xl border border-slate-300 p-5 shadow-sm" id="card"></section>
+  </main>
+
+  <script src="training-60.js"></script>
+  <script>
+    const KEY = 'chem_training_60';
+    const AR = ['أ', 'ب', 'ج', 'د'];
+    const toAr = n => String(n).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);
+    const N = TRAINING_60.length;
+    let state;
+    try { state = JSON.parse(localStorage.getItem(KEY)) || null; } catch (e) { state = null; }
+    if (!state || !Array.isArray(state.answers) || state.answers.length !== N) {
+      state = { cur: 0, answers: Array(N).fill(null) }; // null = لم يُجب، وإلا فهو رقم الخيار المختار
+    }
+    const save = () => localStorage.setItem(KEY, JSON.stringify(state));
+    const isOk = i => state.answers[i] === TRAINING_60[i].ans;
+
+    function paintGrid() {
+      const g = document.getElementById('grid');
+      g.innerHTML = '';
+      for (let i = 0; i < N; i++) {
+        const b = document.createElement('button');
+        b.className = 'sq' + (i === state.cur ? ' cur' : state.answers[i] === null ? '' : isOk(i) ? ' ok' : ' bad');
+        b.textContent = toAr(i + 1);
+        b.setAttribute('aria-label', 'السؤال ' + toAr(i + 1));
+        b.onclick = () => { state.cur = i; state.showResult = false; save(); render(); };
+        g.appendChild(b);
+      }
+      const answered = state.answers.filter(a => a !== null).length;
+      const correct = state.answers.reduce((s, a, i) => s + (a === TRAINING_60[i].ans ? 1 : 0), 0);
+      document.getElementById('summary').textContent = `أجبت ${toAr(answered)} من ${toAr(N)} • صحيح ${toAr(correct)}`;
+    }
+
+    function renderCard() {
+      const card = document.getElementById('card');
+      const i = state.cur;
+      const it = TRAINING_60[i];
+      const picked = state.answers[i];
+      const answered = picked !== null;
+
+      if (state.showResult) {
+        const correct = state.answers.reduce((s, a, k) => s + (a === TRAINING_60[k].ans ? 1 : 0), 0);
+        const wrong = state.answers.map((a, k) => (a !== null && a !== TRAINING_60[k].ans ? k : -1)).filter(k => k >= 0);
+        const unanswered = state.answers.map((a, k) => (a === null ? k : -1)).filter(k => k >= 0);
+        card.innerHTML = `
+          <h2 class="heading text-2xl">نتيجتك: ${toAr(correct)} من ${toAr(N)}</h2>
+          <div class="bar mt-3"><i style="width:${(correct / N * 100).toFixed(1)}%"></i></div>
+          ${unanswered.length ? `<p class="sub text-sm mt-4 font-bold">لم تُجب عن ${toAr(unanswered.length)} سؤالاً بعد.</p>
+            <button id="goUn" class="sub mt-2 px-4 py-2 rounded-xl border border-slate-300 font-bold">الانتقال إلى أول سؤال لم يُجب</button>` : ''}
+          <p class="sub text-sm mt-4 font-bold">${wrong.length ? 'أسئلة تحتاج مراجعة (اضغط للمراجعة):' : 'لا توجد أخطاء في ما أجبت عنه.'}</p>
+          <div class="flex flex-wrap gap-2 mt-2">${wrong.map(k => `<button data-go="${k}" class="sq bad" style="width:40px;height:40px">${toAr(k + 1)}</button>`).join('')}</div>
+          <button id="back" class="mt-5 sub px-4 py-2 rounded-xl border border-slate-300 font-bold">متابعة التدريب</button>
+          <button id="again" class="mt-5 mr-2 sub px-4 py-2 rounded-xl bg-sky-700 text-white font-bold">إعادة التدريب</button>`;
+        card.querySelectorAll('[data-go]').forEach(b => b.onclick = () => { state.cur = +b.dataset.go; state.showResult = false; save(); render(); });
+        const goUn = document.getElementById('goUn');
+        if (goUn) goUn.onclick = () => { state.cur = unanswered[0]; state.showResult = false; save(); render(); };
+        document.getElementById('back').onclick = () => { state.showResult = false; save(); render(); };
+        document.getElementById('again').onclick = reset;
+        return;
+      }
+
+      card.innerHTML = `
+        <div class="sub text-xs font-bold text-slate-600">السؤال ${toAr(i + 1)} من ${toAr(N)}</div>
+        <div class="bar mt-2"><i style="width:${((i + 1) / N * 100).toFixed(1)}%"></i></div>
+        <p class="text-lg font-bold leading-loose mt-4">${it.q}</p>
+        <div id="opts">
+          ${it.opts.map((o, k) => {
+            let cls = 'opt';
+            if (answered) {
+              if (k === it.ans) cls += ' ok';
+              else if (k === picked) cls += ' bad';
+            }
+            return `<button class="${cls}" data-k="${k}" ${answered ? 'disabled' : ''}>${AR[k]}) ${o}</button>`;
+          }).join('')}
+        </div>
+        <div id="fb" class="sub text-sm mt-3 font-bold min-h-[1.5rem]">${answered ? (picked === it.ans ? 'إجابة صحيحة ✓' : `إجابة خاطئة. الصحيح: ${AR[it.ans]}) ${it.opts[it.ans]}`) : ''}</div>
+        <div class="flex justify-between gap-2 mt-4">
+          <button id="prev" class="sub px-4 py-2 rounded-xl border border-slate-300 font-bold" ${i === 0 ? 'disabled style="opacity:.4"' : ''}>السابق</button>
+          <button id="next" class="sub px-4 py-2 rounded-xl bg-sky-700 text-white font-bold">${i === N - 1 ? 'عرض النتيجة' : 'التالي'}</button>
+        </div>`;
+
+      card.querySelectorAll('#opts button').forEach(b => b.onclick = () => {
+        if (state.answers[i] !== null) return;
+        state.answers[i] = +b.dataset.k;
+        save(); render();
+      });
+      document.getElementById('prev').onclick = () => { if (state.cur > 0) { state.cur--; save(); render(); } };
+      document.getElementById('next').onclick = () => {
+        if (state.cur < N - 1) state.cur++;
+        else state.showResult = true;
+        save(); render();
+      };
+    }
+
+    function render() { paintGrid(); renderCard(); }
+
+    function reset() {
+      state = { cur: 0, answers: Array(N).fill(null) };
+      save(); render();
+    }
+    document.getElementById('resetBtn').onclick = () => { if (confirm('هل تريد بدء التدريب من البداية؟ ستُحذف الإجابات المحفوظة.')) reset(); };
+    render();
+  </script>
+</body>
+</html>
