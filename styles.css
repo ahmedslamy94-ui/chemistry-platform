@@ -900,9 +900,13 @@ header.glass-panel { backdrop-filter: blur(16px) saturate(140%); -webkit-backdro
 .vl-stage { touch-action: pan-y; user-select: none; cursor: grab; }
 
 /* تمييز الكلمة عند الإشارة: تكبير متدرج مع ارتفاع خفيف وخلفية ناعمة */
-.w-hl { position:relative; display:inline-block; padding:0 3px; border-radius:10px; transform-origin:50% 100%; will-change:transform; transition:background-color .25s ease, color .25s ease, box-shadow .25s ease; cursor:default; }
-.w-hl.hot { background:linear-gradient(180deg,#ffffff,#f0f9ff); color:#075985; box-shadow:0 8px 18px rgba(2,132,199,.18), inset 0 -2px 0 #0284c7; }
-html.dark .w-hl.hot { background:linear-gradient(180deg,rgba(255,255,255,.14),rgba(255,255,255,.06)); color:#7dd3fc; box-shadow:0 8px 18px rgba(0,0,0,.35), inset 0 -2px 0 #38bdf8; }
+.w-hl { position:relative; isolation:isolate; display:inline-block; padding:0; transform-origin:50% 100%; will-change:transform; transition:transform .25s cubic-bezier(.2,.8,.2,1), color .25s ease; cursor:default; }
+/* الخلفية تُرسم خلف الكلمة دون أن تغيّر المسافات بين الكلمات */
+.w-hl::before { content:""; position:absolute; inset:-3px -5px; border-radius:10px; z-index:-1; background:linear-gradient(180deg,#ffffff,#f0f9ff); box-shadow:0 8px 18px rgba(2,132,199,.18), inset 0 -2px 0 #0284c7; opacity:0; transition:opacity .25s ease; pointer-events:none; }
+.w-hl.hot { color:#075985; }
+.w-hl.hot::before { opacity:1; }
+html.dark .w-hl.hot { color:#7dd3fc; }
+html.dark .w-hl::before { background:linear-gradient(180deg,rgba(255,255,255,.14),rgba(255,255,255,.06)); box-shadow:0 8px 18px rgba(0,0,0,.35), inset 0 -2px 0 #38bdf8; }
 
 /* انتقالات بين الواجهات: أفقية عند تغيير الفصل أو الفيديو، وعمودية عند تغيير التبويب */
 @keyframes enterHNext { from { opacity:0; transform:translateX(40px); } to { opacity:1; transform:none; } }

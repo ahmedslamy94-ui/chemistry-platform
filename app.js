@@ -921,7 +921,7 @@
 
 /* تقسيم النص إلى كلمات قابلة للإشارة، وتكبير متدرج للكلمات القريبة من المؤشر */
 (function () {
-  const SKIP = 'button,input,textarea,select,script,style,svg,code,pre,.no-wrap-words,.w-hl';
+  const SKIP = 'button,input,textarea,select,script,style,svg,code,pre,.no-wrap-words,.welcome-ticker,.home-ticker,.w-hl';
   const MAX = 0.2, RANGE = 120, LIFT = 4;
   const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const state = new WeakMap();
