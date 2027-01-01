@@ -34,7 +34,7 @@
     html { font-size: var(--base-font-size); }
 
     body, .font-detail {
-      font-family: 'IBM Plex Sans Arabic', sans-serif;
+      font-family: 'Vazirmatn', 'IBM Plex Sans Arabic', sans-serif;
       background: var(--bg-grad);
       color: var(--text-main);
       overflow-x: hidden;
@@ -42,12 +42,12 @@
     }
 
     h1, .font-primary-heading {
-      font-family: 'Noto Kufi Arabic', sans-serif;
+      font-family: 'Reem Kufi', 'Noto Kufi Arabic', sans-serif;
       letter-spacing: -0.01em;
     }
 
     h2, h3, h4, h5, .font-sub-heading {
-      font-family: 'Cairo', sans-serif;
+      font-family: 'Mada', 'Cairo', sans-serif;
     }
 
     .glass-panel {
@@ -793,7 +793,7 @@ html.dark .vl-head-ico { box-shadow: 4px 4px 0 #e2e8f0; }
 .vl-mono { font-family: 'IBM Plex Sans Arabic', monospace; font-variant-numeric: tabular-nums; letter-spacing: .06em; font-size: 12px; font-weight: 700; color: var(--vl); }
 .vl-stage-meta { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 .vl-chip { font-size: 11px; font-weight: 800; padding: 3px 10px; border-radius: 999px; border: 1px solid var(--vl); color: var(--vl); }
-.vl-stage-title { margin: 16px 0 16px; font-family: 'Noto Kufi Arabic', sans-serif; font-size: clamp(19px, 3vw, 28px); font-weight: 900; line-height: 1.4; color: var(--text-main); }
+.vl-stage-title { margin: 16px 0 16px; font-family: 'Reem Kufi', sans-serif; font-size: clamp(19px, 3vw, 28px); font-weight: 900; line-height: 1.4; color: var(--text-main); }
 .vl-play {
   display: inline-flex; align-items: center; gap: 10px; padding: 10px 16px; border-radius: 14px; border: 0; cursor: pointer;
   background: var(--vl); color: #fff; font-size: 13px; font-weight: 800;
