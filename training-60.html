@@ -19,7 +19,7 @@
     .sq.ok::after { content: '✓'; position: absolute; top: -7px; right: -7px; width: 16px; height: 16px; line-height: 14px; border-radius: 50%; background: #fff; border: 1.5px solid #000; color: #000; font-size: 11px; font-weight: 700; text-align: center; }
     .sq.bad { background: #fff; color: #000; border: 2px solid #000; }
     .sq.bad::after { content: '✗'; position: absolute; top: -7px; right: -7px; width: 16px; height: 16px; line-height: 14px; border-radius: 50%; background: #fff; border: 1.5px solid #000; color: #000; font-size: 11px; font-weight: 700; text-align: center; }
-    .sq.cur { background: #6b7280; color: #fff; box-shadow: none; outline: 3px solid #6b7280; outline-offset: 3px; }
+    .sq.cur { background: #6b7280; color: #fff; box-shadow: none; border: 2px solid #374151; outline: 2px solid #6b7280; outline-offset: 2px; }
     .lg { display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; border-radius: 4px; font: 700 12px 'Mada', sans-serif; vertical-align: middle; }
     .lg.ok, .lg.bad { background: #fff; color: #000; border: 2px solid #000; }
     .lg.cur { background: #6b7280; color: #fff; }
@@ -48,7 +48,7 @@
     @keyframes dockUp { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
     .ch-card { border-top: 5px solid var(--c, #0284c7); background: var(--soft, #f0f9ff) !important; }
     .ch-card .bar > i { background: var(--c, #0284c7); }
-    .sq.cur { background: #6b7280 !important; color: #fff; box-shadow: none !important; outline: 3px solid #6b7280; outline-offset: 3px; }
+    .sq.cur { background: #6b7280 !important; color: #fff; box-shadow: none !important; border: 2px solid #374151 !important; outline: 2px solid #6b7280; outline-offset: 2px; }
     .opt:hover:not(:disabled), .opt:focus-visible:not(:disabled) { border-color: var(--c, #0284c7); background: var(--soft, #f0f9ff); border-right: 5px solid var(--c, #0284c7); }
   </style>
 </head>
