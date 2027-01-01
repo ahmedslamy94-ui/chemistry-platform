@@ -1080,3 +1080,76 @@ document.addEventListener('click', e => {
   applyRoute();
 });
 applyRoute();
+
+// ===== صوت النقر (نقر خشبي) وتفاعل مرئي لكل زر حسب نوع الإجراء =====
+(function () {
+  let ac = null;
+  function audio() {
+    if (!ac) { const C = window.AudioContext || window.webkitAudioContext; if (!C) return null; ac = new C(); }
+    if (ac.state === 'suspended') ac.resume();
+    return ac;
+  }
+  function tick(f, dur, decay, delay) {
+    setTimeout(function () {
+      const c = audio(); if (!c) return;
+      const n = Math.floor(c.sampleRate * dur);
+      const buf = c.createBuffer(1, n, c.sampleRate);
+      const d = buf.getChannelData(0);
+      for (let i = 0; i < n; i++) {
+        const t = i / c.sampleRate;
+        d[i] = (Math.sin(2 * Math.PI * f * t) * 0.7 + (Math.random() * 2 - 1) * 0.3) * Math.exp(-decay * t) * 0.5;
+      }
+      const src = c.createBufferSource(); src.buffer = buf; src.connect(c.destination); src.start();
+    }, delay || 0);
+  }
+  const SOUNDS = {
+    move:  [[2400, 0.025, 120, 0]],
+    enter: [[900, 0.05, 70, 0], [900, 0.05, 70, 90]],
+    next:  [[1500, 0.04, 80, 0], [2000, 0.04, 80, 70]],
+    prev:  [[2000, 0.04, 80, 0], [1500, 0.04, 80, 70]],
+    back:  [[1100, 0.1, 35, 0]]
+  };
+  const FX = { enter: 'fx-enter', next: 'fx-next', prev: 'fx-prev', back: 'fx-back', move: 'fx-move' };
+  let lastAt = 0;
+  function play(type) {
+    const now = performance.now();
+    if (now - lastAt < 40) return;
+    lastAt = now;
+    (SOUNDS[type] || SOUNDS.enter).forEach(function (s) { tick(s[0], s[1], s[2], s[3]); });
+  }
+  function kind(el) {
+    if (el.closest('#grid') || el.classList.contains('sq')) return 'move';
+    const label = ((el.getAttribute('aria-label') || '') + ' ' + (el.textContent || '')).replace(/\s+/g, ' ').trim();
+    if (el.id === 'prev' || label.indexOf('السابق') !== -1) return 'prev';
+    if (el.id === 'next' || label.indexOf('التالي') !== -1 || label.indexOf('عرض النتيجة') !== -1) return 'next';
+    if (['رجوع', 'العودة', 'الرئيسي', 'إغلاق', 'إلغاء', '✕', '×'].some(function (w) { return label.indexOf(w) !== -1; })) return 'back';
+    if (el.closest('header, nav, .scroll-rail, .view-capsule, [role="tablist"]')) return 'move';
+    return 'enter';
+  }
+  function liveOf(el) {
+    if (el.isConnected) return el;
+    if (el.id) return document.getElementById(el.id);
+    if (el.dataset && el.dataset.i != null) return document.querySelector('#grid .sq[data-i="' + el.dataset.i + '"]');
+    if (el.dataset && el.dataset.k != null) return document.querySelector('#opts .opt[data-k="' + el.dataset.k + '"]');
+    return null;
+  }
+  function flash(el, type) {
+    el.classList.remove('fx-hit', 'fx-enter', 'fx-next', 'fx-prev', 'fx-back', 'fx-move');
+    void el.offsetWidth;
+    el.classList.add('fx-hit', FX[type]);
+    clearTimeout(el.__fxT);
+    el.__fxT = setTimeout(function () { el.classList.remove('fx-hit', FX[type]); }, 480);
+  }
+  document.addEventListener('click', function (e) {
+    const el = e.target && e.target.closest && e.target.closest('button, a, [role="button"], [onclick], .sq, .opt, .chap-sq, .cap-card, .train-card, .chap-card');
+    if (!el || el.disabled) return;
+    const type = kind(el);
+    play(type);
+    setTimeout(function () { const t = liveOf(el); if (t) flash(t, type); }, 0);
+  }, true);
+  document.addEventListener('keydown', function (e) {
+    if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].indexOf(e.key) === -1) return;
+    const view = document.getElementById('trainingView');
+    if (view && !view.hidden) play('move');
+  }, true);
+})();
