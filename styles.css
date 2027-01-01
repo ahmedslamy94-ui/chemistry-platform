@@ -979,23 +979,5 @@ html.dark .train-glass { color: #67e8f9; background: linear-gradient(135deg, rgb
 }
 
 
-/* سطر متحرك داخل بطاقة التدريب، بنفس طريقة الكبسولة الصفراء */
-.train-line {
-  position: relative;
-  height: 24px;
-  margin-top: 8px;
-  overflow: hidden;
-  direction: ltr;
-  border-radius: 999px;
-  background: #fde047;
-  color: #0a0f1c;
-  border: 1.5px solid #0a0f1c;
-  box-shadow: 2px 2px 0 #6366f1;
-}
-.train-line::before, .train-line::after { content: ""; position: absolute; top: 0; bottom: 0; width: 18px; z-index: 2; pointer-events: none; }
-.train-line::before { left: 0; background: linear-gradient(90deg, #fde047, rgba(253, 224, 71, 0)); }
-.train-line::after { right: 0; background: linear-gradient(270deg, #fde047, rgba(253, 224, 71, 0)); }
-.train-line-track { display: flex; width: max-content; height: 100%; align-items: center; direction: rtl; animation: trainLineMove 22s linear infinite; }
-.train-line-track span { padding: 0 28px; font-weight: 900; font-size: 14px; white-space: nowrap; word-spacing: .3em; }
-@keyframes trainLineMove { from { transform: translateX(-50%); } to { transform: translateX(0); } }
-@media (prefers-reduced-motion: reduce) { .train-line-track { animation: none; } }
+/* سطر التدريب: يستخدم نفس تنسيق الشريط الأصفر الأعلى (.welcome-ticker) */
+.train-line { margin-top: 8px; }
