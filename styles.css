@@ -694,13 +694,13 @@ html.dark .flask-mini { color: #e0f2fe; background: linear-gradient(150deg, rgba
 .welcome-ticker::before { left: 0; background: linear-gradient(90deg, #fde047, rgba(253, 224, 71, 0)); }
 .welcome-ticker::after { right: 0; background: linear-gradient(270deg, #fde047, rgba(253, 224, 71, 0)); }
 .welcome-ticker-track {
-  direction: ltr; /* الترتيب من اليسار: بدون هذا تُرسم المسافة خارج الكبسولة فيختفي النص */
+  direction: rtl; /* ترتيب الكلام العربي: «مرحباً» تدخل أولاً من اليمين وتخرج آخر كلمة من اليسار */
   display: flex; width: max-content; padding: 8px 0;
   font-weight: 900; font-size: 14px; white-space: nowrap;
   animation: welcomeTicker 28s linear infinite;
 }
 .welcome-ticker-track span { padding: 0 28px; direction: rtl; }
-@keyframes welcomeTicker { from { transform: translateX(-50%); } to { transform: translateX(0); } }
+@keyframes welcomeTicker { from { transform: translateX(0); } to { transform: translateX(-50%); } }
 @media (prefers-reduced-motion: reduce) {
   .welcome-ticker-track { animation: none; }
 }
