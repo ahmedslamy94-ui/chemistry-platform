@@ -74,6 +74,7 @@
     function openModal(id) {
       document.getElementById(id).classList.remove('hidden');
       if (id === 'glossaryModal') renderGlossary();
+      if (id === 'videoLibraryModal') renderVideoLibrary();
     }
 
     function closeModal(id) {
@@ -550,6 +551,25 @@
       if (document.activeElement) document.activeElement.blur();
       enterPlatform();
       setTimeout(action, 420);
+    }
+
+    /* النقر على بطاقة مكتبة الفيديو ينقل إلى المنصة ويفتح قائمة الفيديوهات (تجاهل النقر داخل قائمة الانبثاق المنسدلة) */
+    function openVideoLibraryFromWelcome(e) {
+      if (e && e.target && e.target.closest && e.target.closest('.chap-pop')) return;
+      goFromWelcome(() => openModal('videoLibraryModal'));
+    }
+
+    function renderVideoLibrary() {
+      const list = document.getElementById('videoLibraryList');
+      const ar = n => String(n).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);
+      list.innerHTML = LESSON_VIDEOS.map((v, i) => `
+        <button type="button" onclick="openVideo('${v.id}')" class="p-3 rounded-2xl surface-subtle border text-right flex items-center gap-3 hover:border-teal-500 transition">
+          <span class="icon-tier-detail shrink-0">▶</span>
+          <span class="flex-1 min-w-0">
+            <span class="block font-bold text-teal-700 dark:text-teal-300 font-sub-heading">${v.title}</span>
+            <span class="block mt-0.5 text-muted-dyn">${v.chapter ? 'الفصل ' + ar(v.chapter) : 'الاختبار النهائي'}</span>
+          </span>
+        </button>`).join('');
     }
 
     function openChapterFromWelcome(id) {
