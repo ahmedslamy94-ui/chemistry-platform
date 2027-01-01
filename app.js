@@ -559,18 +559,77 @@
       goFromWelcome(() => openModal('videoLibraryModal'));
     }
 
+    /* ===== مكتبة الفيديو: شريحة مركزية، تنقل بالأسهم والمقاطع، بطاقات بألوان الفصول ===== */
+    let vlIndex = 0;
+    const VL_ICON = {
+      play: '<svg viewBox="0 0 24 24"><path d="M8 5.5v13l10-6.5z"/></svg>',
+      left: '<svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg>',
+      right: '<svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>',
+      up: '<svg viewBox="0 0 24 24"><path d="M7 17L17 7M9 7h8v8"/></svg>',
+      film: '<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M7 5v14M17 5v14M3 9.5h4M3 14.5h4M17 9.5h4M17 14.5h4"/></svg>'
+    };
+
+    function vlColor(v) {
+      const map = { ch1: '#0284c7', ch2: '#059669', ch3: '#7c3aed', ch4: '#ea580c', ch5: '#db2777' };
+      return map[v.id] || '#0f766e';
+    }
+
+    function setVideoLibraryIndex(i) {
+      const n = LESSON_VIDEOS.length;
+      vlIndex = ((i % n) + n) % n;
+      renderVideoLibrary();
+    }
+
+    function stepVideoLibrary(step) {
+      setVideoLibraryIndex(vlIndex + step);
+    }
+
     function renderVideoLibrary() {
       const list = document.getElementById('videoLibraryList');
+      if (!list) return;
       const ar = n => String(n).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);
-      list.innerHTML = LESSON_VIDEOS.map((v, i) => `
-        <button type="button" onclick="openVideo('${v.id}')" class="p-3 rounded-2xl surface-subtle border text-right flex items-center gap-3 hover:border-teal-500 transition">
-          <span class="icon-tier-detail shrink-0">▶</span>
-          <span class="flex-1 min-w-0">
-            <span class="block font-bold text-teal-700 dark:text-teal-300 font-sub-heading">${v.title}</span>
-            <span class="block mt-0.5 text-muted-dyn">${v.chapter ? 'الفصل ' + ar(v.chapter) : 'الاختبار النهائي'}</span>
+      const pad = n => ar(String(n).padStart(2, '0'));
+      const total = LESSON_VIDEOS.length;
+      const v = LESSON_VIDEOS[vlIndex];
+      const label = v.chapter ? 'الفصل ' + ar(v.chapter) : 'الاختبار النهائي';
+      const segs = LESSON_VIDEOS.map((x, i) => `
+        <button type="button" class="vl-seg-b ${i === vlIndex ? 'on' : ''}" style="--vl:${vlColor(x)}" onclick="setVideoLibraryIndex(${i})" aria-label="${x.title}"></button>`).join('');
+      const cards = LESSON_VIDEOS.map((x, i) => `
+        <button type="button" class="vl-card ${i === vlIndex ? 'on' : ''}" style="--vl:${vlColor(x)}" onclick="setVideoLibraryIndex(${i}); openVideo('${x.id}')">
+          <span class="vl-card-top">
+            <span class="vl-card-ico">${VL_ICON.play}</span>
+            <span class="vl-card-arrow">${VL_ICON.up}</span>
           </span>
+          <span class="vl-card-title">${x.title}</span>
+          <span class="vl-card-sub">${x.chapter ? 'الفصل ' + ar(x.chapter) : 'الاختبار النهائي'} • ${pad(i + 1)}</span>
         </button>`).join('');
+      list.innerHTML = `
+        <div class="vl-wrap" style="--vl:${vlColor(v)}">
+          <div class="vl-stage">
+            <div class="vl-stage-meta">
+              <span class="vl-mono">${pad(vlIndex + 1)} / ${pad(total)}</span>
+              <span class="vl-chip">${label}</span>
+            </div>
+            <h4 class="vl-stage-title">${v.title}</h4>
+            <button type="button" class="vl-play" onclick="openVideo('${v.id}')">${VL_ICON.play}<span>تشغيل الفيديو</span></button>
+          </div>
+          <div class="vl-nav">
+            <button type="button" class="vl-nav-btn" onclick="stepVideoLibrary(-1)" aria-label="الفيديو السابق">${VL_ICON.right}</button>
+            <div class="vl-seg" role="group" aria-label="تنقل بين الفيديوهات">${segs}</div>
+            <button type="button" class="vl-nav-btn" onclick="stepVideoLibrary(1)" aria-label="الفيديو التالي">${VL_ICON.left}</button>
+          </div>
+          <div class="vl-grid">${cards}</div>
+        </div>`;
     }
+
+    /* أسهم لوحة المفاتيح للتنقل داخل مكتبة الفيديو (ما لم يكن مشغل الفيديو مفتوحاً) */
+    document.addEventListener('keydown', e => {
+      const lib = document.getElementById('videoLibraryModal');
+      const vid = document.getElementById('videoModal');
+      if (!lib || lib.classList.contains('hidden') || !vid.classList.contains('hidden')) return;
+      if (e.key === 'ArrowLeft') stepVideoLibrary(1);
+      if (e.key === 'ArrowRight') stepVideoLibrary(-1);
+    });
 
     function openChapterFromWelcome(id) {
       goFromWelcome(() => selectChapter(id));

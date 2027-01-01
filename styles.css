@@ -762,3 +762,78 @@ html.dark .cap-ico { border-color: #e2e8f0; background: #0f172a; }
   transition: transform .4s cubic-bezier(.2,.8,.2,1), width .4s cubic-bezier(.2,.8,.2,1);
 }
 @media (prefers-reduced-motion: reduce) { .view-ind { transition: none; } }
+
+/* ===== مكتبة الفيديو: مهارات الاستخلاص (شريحة مركزية، أسهم، مقاطع، بطاقات بأسهم عند الإشارة) ===== */
+.vl-head-ico { display: inline-flex; width: 56px; height: 56px; align-items: center; justify-content: center; border-radius: 16px; background: #0f766e; color: #fff; box-shadow: 4px 4px 0 #0a0f1c; }
+html.dark .vl-head-ico { box-shadow: 4px 4px 0 #e2e8f0; }
+.vl-head-ico svg, .vl-play svg, .vl-nav-btn svg, .vl-card-ico svg, .vl-card-arrow svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.vl-head-ico svg { width: 26px; height: 26px; }
+.vl-wrap { display: flex; flex-direction: column; gap: 14px; }
+@keyframes vlIn { from { opacity: 0; transform: translateX(16px); } to { opacity: 1; transform: none; } }
+.vl-stage {
+  position: relative; overflow: hidden; border-radius: 22px; padding: 20px 22px 22px;
+  background: linear-gradient(140deg, color-mix(in srgb, var(--vl) 18%, transparent), transparent 62%), var(--card-bg);
+  border: 1.5px solid var(--vl);
+  box-shadow: 0 16px 34px -20px color-mix(in srgb, var(--vl) 70%, transparent);
+  animation: vlIn .5s cubic-bezier(.2,.7,.2,1) both;
+}
+.vl-stage::before {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background-image: linear-gradient(rgba(148,163,184,.10) 1px, transparent 1px), linear-gradient(90deg, rgba(148,163,184,.10) 1px, transparent 1px);
+  background-size: 28px 28px;
+  -webkit-mask-image: radial-gradient(ellipse at 80% 0%, #000 20%, transparent 75%);
+          mask-image: radial-gradient(ellipse at 80% 0%, #000 20%, transparent 75%);
+}
+.vl-stage > * { position: relative; }
+.vl-mono { font-family: 'IBM Plex Sans Arabic', monospace; font-variant-numeric: tabular-nums; letter-spacing: .06em; font-size: 12px; font-weight: 700; color: var(--vl); }
+.vl-stage-meta { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.vl-chip { font-size: 11px; font-weight: 800; padding: 3px 10px; border-radius: 999px; border: 1px solid var(--vl); color: var(--vl); }
+.vl-stage-title { margin: 16px 0 16px; font-family: 'Noto Kufi Arabic', sans-serif; font-size: clamp(19px, 3vw, 28px); font-weight: 900; line-height: 1.4; color: var(--text-main); }
+.vl-play {
+  display: inline-flex; align-items: center; gap: 10px; padding: 10px 16px; border-radius: 14px; border: 0; cursor: pointer;
+  background: var(--vl); color: #fff; font-size: 13px; font-weight: 800;
+  box-shadow: 3px 3px 0 #0a0f1c; transition: transform .2s ease, box-shadow .2s ease;
+}
+html.dark .vl-play { box-shadow: 3px 3px 0 #e2e8f0; }
+.vl-play:hover { transform: translate(-1px, -1px); box-shadow: 5px 5px 0 #0a0f1c; }
+html.dark .vl-play:hover { box-shadow: 5px 5px 0 #e2e8f0; }
+.vl-play svg { width: 14px; height: 14px; fill: currentColor; stroke: none; }
+.vl-nav { display: flex; align-items: center; gap: 12px; }
+.vl-nav-btn {
+  flex: 0 0 auto; width: 42px; height: 42px; border-radius: 13px; cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: var(--card-bg); color: var(--text-main); border: 1.5px solid var(--glass-border);
+  transition: background .25s ease, color .25s ease, border-color .25s ease, transform .25s ease;
+}
+.vl-nav-btn:hover, .vl-nav-btn:focus-visible { background: var(--vl); border-color: var(--vl); color: #fff; transform: scale(1.06); outline: none; }
+.vl-seg { flex: 1; display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+.vl-seg-b { height: 6px; border: 0; border-radius: 99px; background: rgba(148,163,184,.3); cursor: pointer; transition: background .3s ease, transform .3s ease; }
+.vl-seg-b:hover { background: var(--vl); opacity: .6; }
+.vl-seg-b.on { background: var(--vl); transform: scaleY(1.7); opacity: 1; }
+.vl-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; }
+.vl-card {
+  position: relative; display: flex; flex-direction: column; gap: 8px; text-align: right; cursor: pointer;
+  padding: 12px 14px; min-height: 96px; border-radius: 16px;
+  background: var(--card-bg); color: var(--text-main); border: 1.5px solid var(--glass-border);
+  transition: transform .25s ease, border-color .25s ease, box-shadow .25s ease;
+}
+.vl-card:hover, .vl-card:focus-visible, .vl-card.on { border-color: var(--vl); box-shadow: 4px 4px 0 var(--vl); }
+.vl-card:hover { transform: translateY(-3px); }
+.vl-card:focus-visible { outline: 3px solid var(--vl); outline-offset: 2px; }
+.vl-card-top { display: flex; justify-content: space-between; align-items: center; }
+.vl-card-ico {
+  width: 34px; height: 34px; border-radius: 10px; display: inline-flex; align-items: center; justify-content: center;
+  background: var(--vl); color: #fff; box-shadow: inset 0 1px 0 rgba(255,255,255,.25);
+}
+.vl-card-ico svg { width: 14px; height: 14px; fill: currentColor; stroke: none; }
+.vl-card-arrow {
+  width: 28px; height: 28px; border-radius: 9px; display: inline-flex; align-items: center; justify-content: center;
+  color: var(--vl); border: 1.5px solid var(--vl); opacity: 0; transform: translate(-4px, 4px);
+  transition: opacity .25s ease, transform .25s ease;
+}
+.vl-card:hover .vl-card-arrow, .vl-card:focus-visible .vl-card-arrow { opacity: 1; transform: none; }
+.vl-card-title { font-family: 'Cairo', sans-serif; font-size: 13px; font-weight: 800; line-height: 1.5; }
+.vl-card-sub { font-size: 11px; font-weight: 700; color: var(--text-muted); }
+@media (prefers-reduced-motion: reduce) {
+  .vl-stage, .vl-card, .vl-play, .vl-nav-btn, .vl-seg-b, .vl-card-arrow { animation: none !important; transition: none !important; }
+}
