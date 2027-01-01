@@ -10,6 +10,14 @@
     let savedScores = JSON.parse(localStorage.getItem('chem_platform_scores_1447') || '{}');
     let currentFontSize = parseInt(localStorage.getItem('chem_platform_font') || '16', 10);
 
+    /* إعادة تشغيل انتقال الظهور (تكبير وتلاشٍ ضبابي) على عنصر */
+    function replayEnter(el) {
+      if (!el) return;
+      el.classList.remove('page-enter');
+      void el.offsetWidth;
+      el.classList.add('page-enter');
+    }
+
     function enterPlatform() {
       const welcome = document.getElementById('welcomeOverlay');
       if (!welcome) return;
@@ -17,6 +25,7 @@
       setTimeout(() => {
         welcome.classList.add('hidden');
         window.scrollTo({ top: 0, behavior: 'smooth' });
+        document.querySelectorAll('main > section').forEach(replayEnter);
       }, 350);
     }
 
@@ -234,6 +243,7 @@
 
     function selectChapter(id) {
       activeChapterId = id;
+      replayEnter(document.getElementById('activeChapterSection'));
       renderScrollRail();
       const ch = CHAPTERS.find(c => c.id === id);
       applyChapterTheme(ch);
@@ -275,6 +285,7 @@
 
     function switchView(view) {
       currentView = view;
+      replayEnter(document.getElementById('chapterContentContainer'));
       syncViewButtons();
       if (view === 'chapters') { renderChaptersList(); return; }
       renderActiveChapter();
@@ -771,3 +782,106 @@
       renderScrollRail();
       renderActiveChapter();
     });
+
+
+/* ===== الخلفية المتحركة للمنصة: ثلاث طبقات عمق، توهج مُسبق، تستجيب لطف للمؤشر ===== */
+(() => {
+  const canvas = document.getElementById('bgFx');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const DPR = Math.min(devicePixelRatio || 1, 2);
+  let W = 0, H = 0, layers = [], raf = 0, t0 = performance.now();
+  const mouse = { x: 0, y: 0, tx: 0, ty: 0 };
+
+  function sprite(r, g, b) {
+    const c = document.createElement('canvas'); c.width = c.height = 64;
+    const x = c.getContext('2d'); const grd = x.createRadialGradient(32, 32, 0, 32, 32, 32);
+    grd.addColorStop(0, `rgba(${r},${g},${b},1)`); grd.addColorStop(.25, `rgba(${r},${g},${b},.45)`); grd.addColorStop(1, `rgba(${r},${g},${b},0)`);
+    x.fillStyle = grd; x.fillRect(0, 0, 64, 64); return c;
+  }
+  // الوضع الداكن: وردي متوهج. الوضع النهاري: وردي أهدأ على خلفية فاتحة
+  const GLOW = { dark: sprite(255, 61, 139), light: sprite(236, 72, 153) };
+  const CORE = { dark: sprite(255, 225, 240), light: sprite(190, 24, 93) };
+  const LINE = { dark: [255, 111, 174], light: [219, 39, 119] };
+  const AMP = { dark: 3.6, light: 1.5 };
+
+  const DEFS = [
+    { k: .55, speed: .06, par: 8,  rMin: .8, rMax: 1.6, alpha: .42, link: 110, lineA: .18 },
+    { k: 1,   speed: .12, par: 18, rMin: 1.4, rMax: 2.6, alpha: .7,  link: 140, lineA: .34 },
+    { k: 1.7, speed: .2,  par: 34, rMin: 2.4, rMax: 4.2, alpha: 1,   link: 170, lineA: .5 }
+  ];
+
+  function build() {
+    W = innerWidth; H = innerHeight;
+    canvas.width = W * DPR; canvas.height = H * DPR;
+    canvas.style.width = W + 'px'; canvas.style.height = H + 'px';
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    const area = (W * H) / (1440 * 900);
+    layers = DEFS.map(d => ({
+      ...d,
+      nodes: Array.from({ length: Math.max(10, Math.round(48 * area * d.k)) }, () => ({
+        x: Math.random() * W, y: Math.random() * H,
+        vx: (Math.random() - .5) * d.speed, vy: (Math.random() - .5) * d.speed,
+        r: d.rMin + Math.random() * (d.rMax - d.rMin), ph: Math.random() * 6.283
+      }))
+    }));
+  }
+
+  function frame(now) {
+    const t = (now - t0) / 1000;
+    const mode = document.documentElement.classList.contains('dark') ? 'dark' : 'light';
+    const amp = AMP[mode];
+    const [lr, lg, lb] = LINE[mode];
+    mouse.x += (mouse.tx - mouse.x) * .04; mouse.y += (mouse.ty - mouse.y) * .04;
+    ctx.clearRect(0, 0, W, H);
+    ctx.globalCompositeOperation = mode === 'dark' ? 'lighter' : 'source-over';
+
+    for (const L of layers) {
+      const ox = mouse.x * L.par, oy = mouse.y * L.par;
+      for (const p of L.nodes) {
+        p.x += p.vx; p.y += p.vy;
+        if (p.x < -30) p.x = W + 30; else if (p.x > W + 30) p.x = -30;
+        if (p.y < -30) p.y = H + 30; else if (p.y > H + 30) p.y = -30;
+      }
+      ctx.lineWidth = 1;
+      const N = L.nodes;
+      for (let i = 0; i < N.length; i++) {
+        const a = N[i];
+        for (let j = i + 1; j < N.length; j++) {
+          const b = N[j];
+          const dx = a.x - b.x, dy = a.y - b.y, d2 = dx * dx + dy * dy;
+          if (d2 < L.link * L.link) {
+            const k = 1 - Math.sqrt(d2) / L.link;
+            const pulse = .75 + .25 * Math.sin(t * 1.1 + a.ph);
+            ctx.strokeStyle = `rgba(${lr},${lg},${lb},${(k * L.lineA * pulse * amp).toFixed(3)})`;
+            ctx.beginPath(); ctx.moveTo(a.x + ox, a.y + oy); ctx.lineTo(b.x + ox, b.y + oy); ctx.stroke();
+          }
+        }
+      }
+      for (const p of N) {
+        const br = .6 + .4 * Math.sin(t * .9 + p.ph);
+        const gs = p.r * 7;
+        ctx.globalAlpha = Math.min(1, L.alpha * br * .8 * amp);
+        ctx.drawImage(GLOW[mode], p.x + ox - gs / 2, p.y + oy - gs / 2, gs, gs);
+        ctx.globalAlpha = Math.min(1, L.alpha * br * amp);
+        ctx.drawImage(CORE[mode], p.x + ox - p.r, p.y + oy - p.r, p.r * 2, p.r * 2);
+      }
+    }
+    ctx.globalAlpha = 1;
+    ctx.globalCompositeOperation = 'source-over';
+    if (!reduce) raf = requestAnimationFrame(frame);
+  }
+
+  function start() { cancelAnimationFrame(raf); raf = requestAnimationFrame(frame); }
+
+  addEventListener('pointermove', e => {
+    mouse.tx = (e.clientX / innerWidth - .5) * 2;
+    mouse.ty = (e.clientY / innerHeight - .5) * 2;
+  });
+  addEventListener('resize', () => { build(); if (reduce) frame(performance.now()); });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) cancelAnimationFrame(raf); else if (!reduce) start(); });
+
+  build();
+  if (reduce) frame(performance.now()); else start();
+})();
