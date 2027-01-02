@@ -19,6 +19,10 @@
     volume: 35,
     timer: 0,               // 0 | 15 | 30 | 60
     answerSound: true,
+    focusStyle: 'ring',     // ring | dashed | glow | thick | none
+    highlightStyle: 'underline', // underline | bar | tint | none
+    navSound: 'off',        // off | nav1 | nav2 | nav3
+    clickSound: 'off',      // off | click1 | click2 | click3
     ambientWasOn: false
   };
   var FONTS = { 0: null, 1: "'Cairo', sans-serif", 2: "'Vazirmatn', sans-serif", 3: "'Reem Kufi', sans-serif", 4: "'IBM Plex Sans Arabic', sans-serif" };
@@ -77,6 +81,8 @@
     root.setAttribute('data-contrast', S.contrast);
     root.classList.toggle('set-focus', !!S.focusRing);
     root.classList.toggle('set-motion-off', !!S.reduceMotion);
+    root.setAttribute('data-focus', S.focusStyle);
+    root.setAttribute('data-hl', S.highlightStyle);
     var c = document.getElementById('bgFx');
     if (c) c.style.display = S.bgEffect ? '' : 'none';
     applyTheme();
@@ -169,6 +175,13 @@
           '<p class="set-note">يستمر الصوت بين صفحات المنصة، ويبدأ بعد أول نقرة لأن المتصفح يمنع التشغيل التلقائي.</p>'
         ]) +
 
+        sec('التمييز والأصوات', [
+          row('مؤشر التمييز (لوحة المفاتيح)', sel('focusStyle', [['ring', 'حلقة متصلة (موصى به)'], ['dashed', 'حلقة متقطعة'], ['glow', 'توهج ناعم'], ['thick', 'إطار سميك برتقالي'], ['none', 'بدون (غير مُوصى به)']])),
+          row('خط التمييز (عند المرور)', sel('highlightStyle', [['underline', 'خط سفلي (موصى به)'], ['bar', 'شريط جانبي'], ['tint', 'تظليل خفيف'], ['none', 'بدون']])),
+          row('صوت التنقل', sel('navSound', [['off', 'بدون'], ['nav1', 'نقرة خفيفة'], ['nav2', 'نبضة خشبية'], ['nav3', 'جرس هادئ']])),
+          row('صوت النقر', sel('clickSound', [['off', 'بدون'], ['click1', 'نقرة ناعمة'], ['click2', 'ضغطة خفيفة'], ['click3', 'نقرة لامعة']]))
+        ]) +
+
         sec('التدريب', [
           swRow('صوت الإجابة الصحيحة والخاطئة', 'answerSound')
         ]) +
@@ -217,7 +230,7 @@
         if (k === 'volume') audio.volume = v / 100;
         if (k === 'timer') armTimer();
         if (k === 'textSize') setTextSize(v);
-        if (k === 'theme' || k === 'darkBg' || k === 'lightBg' || k === 'glass' || k === 'bgEffect' || k === 'contrast' || k === 'focusRing' || k === 'reduceMotion' || k === 'font' || k === 'lineSpacing') applyVisual();
+        if (k === 'theme' || k === 'darkBg' || k === 'lightBg' || k === 'glass' || k === 'bgEffect' || k === 'contrast' || k === 'focusRing' || k === 'reduceMotion' || k === 'font' || k === 'lineSpacing' || k === 'focusStyle' || k === 'highlightStyle') applyVisual();
         save(); syncUI();
       });
     });
@@ -258,6 +271,22 @@
     audio.addEventListener('pause', function () { playing = false; syncUI(); });
     audio.addEventListener('play', function () { playing = true; armTimer(); syncUI(); });
   }
+
+  /* ---------- أصوات التنقل والنقر ---------- */
+  var UI = { nav1: 'sounds/ui/nav1-soft-tick.wav', nav2: 'sounds/ui/nav2-wood-blip.wav', nav3: 'sounds/ui/nav3-soft-bell.wav',
+             click1: 'sounds/ui/click1-soft-pop.wav', click2: 'sounds/ui/click2-tap.wav', click3: 'sounds/ui/click3-bright.wav' };
+  function playUI(name) {
+    if (!name || name === 'off' || !UI[name]) return;
+    var a = new Audio(UI[name]);
+    a.volume = Math.min(1, S.volume / 100);
+    a.play().catch(function () {});
+  }
+  document.addEventListener('click', function (e) {
+    if (e.target.closest && e.target.closest('button,a,.chap-sq,[role="button"]')) playUI(S.clickSound);
+  }, true);
+  document.addEventListener('keydown', function (e) {
+    if (['Tab', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].indexOf(e.key) !== -1) playUI(S.navSound);
+  }, true);
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();

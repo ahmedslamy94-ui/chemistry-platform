@@ -81,3 +81,14 @@ html[data-sv="b"] .set-switch input:checked + span{background:#16a34a}
 html[data-sv="b"] .set-gear{border-radius:999px;background:#0f172a;color:#ffffff;border:0}
 html.dark[data-sv="b"] .set-gear{background:#e2e8f0;color:#0b1220}
 
+
+/* ===== مؤشر التمييز وخط التمييز (عينات) ===== */
+html[data-focus="ring"] :focus-visible{outline:2px solid #0891b2!important;outline-offset:2px!important}
+html[data-focus="dashed"] :focus-visible{outline:2px dashed #0891b2!important;outline-offset:3px!important}
+html[data-focus="glow"] :focus-visible{outline:none!important;box-shadow:0 0 0 4px rgba(8,145,178,.45)!important}
+html[data-focus="thick"] :focus-visible{outline:4px solid #f59e0b!important;outline-offset:0!important}
+html[data-focus="none"] :focus-visible{outline:none!important}
+
+html[data-hl="underline"] header button:hover,html[data-hl="underline"] .chap-sq:hover{box-shadow:inset 0 -3px 0 #0891b2}
+html[data-hl="bar"] header button:hover,html[data-hl="bar"] .chap-sq:hover{box-shadow:inset -4px 0 0 #0891b2}
+html[data-hl="tint"] header button:hover,html[data-hl="tint"] .chap-sq:hover{background-color:rgba(8,145,178,.14)!important}
