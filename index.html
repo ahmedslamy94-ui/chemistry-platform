@@ -16,30 +16,7 @@
   <!-- نظام الخطوط (أ) مع Lalezar للعناوين الرئيسية، Reem Kufi احتياطي + Mada للعناوين الفرعية + Vazirmatn للنصوص -->
   <link href="https://fonts.googleapis.com/css2?family=Lalezar&family=Reem+Kufi:wght@400;700&family=Mada:wght@400;600;700&family=Vazirmatn:wght@400;700&family=Cairo:wght@600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Noto+Kufi+Arabic:wght@700;800;900&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css?v=12" />
-<style>
-  /* عينة: قائمة الإعدادات من التسجيل */
-  .gs-wrap{position:relative;display:inline-block}
-  .gs-btn{width:40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center;border:1px solid rgba(148,163,184,.35);background:rgba(255,255,255,.55);cursor:pointer}
-  .dark .gs-btn{background:rgba(15,23,42,.5)}
-  .gs-btn:hover,.gs-btn[aria-expanded="true"]{background:rgba(148,163,184,.25)}
-  .gs-btn:focus-visible{outline:2px solid #0891b2;outline-offset:2px}
-  .gs-menu{position:absolute;top:calc(100% + 8px);right:0;left:auto;min-width:250px;padding:6px;border-radius:14px;z-index:60;
-    background:rgba(255,255,255,.98);border:1px solid rgba(148,163,184,.35);box-shadow:0 18px 40px rgba(15,23,42,.18);
-    backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);opacity:0;transform:translateY(-4px);pointer-events:none;transition:opacity .14s,transform .14s}
-  .dark .gs-menu{background:rgba(15,23,42,.98);border-color:rgba(100,116,139,.45)}
-  .gs-menu.open{opacity:1;transform:none;pointer-events:auto}
-  .gs-title{font-size:12px;color:#64748b;padding:8px 10px 4px}
-  .gs-sep{height:1px;background:rgba(148,163,184,.3);margin:6px 4px}
-  .gs-item{display:flex;align-items:center;gap:10px;width:100%;padding:9px 10px;border-radius:9px;font-size:14px;text-align:right;background:transparent;border:0;cursor:pointer;color:inherit}
-  .gs-item:hover,.gs-item:focus-visible{background:rgba(148,163,184,.18);outline:none}
-  .gs-item .gs-ck{width:16px;color:#0891b2;visibility:hidden}
-  .gs-item[aria-checked="true"] .gs-ck{visibility:visible}
-  .gs-item .gs-kbd{margin-inline-start:auto;font-size:12px;color:#64748b;direction:ltr;unicode-bidi:isolate}
-  .gs-item[disabled]{opacity:.4;cursor:default}
-  .gs-item[disabled]:hover{background:transparent}
-  .gs-toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);padding:8px 14px;border-radius:10px;background:rgba(15,23,42,.88);color:#fff;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:70}
-  .gs-toast.on{opacity:1}
-</style>
+  <link rel="stylesheet" href="settings.css?v=1" />
 </head>
 <body class="min-h-screen flex flex-col">
   <canvas id="bgFx" aria-hidden="true"></canvas>
@@ -293,27 +270,8 @@
           <button onclick="changeFontSize(1)" title="تكبير الخط" aria-label="تكبير الخط" class="w-10 h-10 flex items-center justify-center surface-card hover:bg-slate-200/50 text-lg font-bold border-r border-slate-300/60 dark:border-slate-700">+</button>
         </div>
         <button onclick="toggleDarkMode()" id="themeToggleBtn" title="تبديل الوضع الليلي والنهاري" aria-label="تبديل الوضع الليلي والنهاري" class="btn-3d w-10 h-10 flex items-center justify-center rounded-xl surface-card border"><svg viewBox="0 0 24 24" aria-hidden="true" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
-<!-- قائمة الإعدادات (عينة من التسجيل) -->
-        <div class="gs-wrap" id="gsWrap">
-          <button class="gs-btn" id="gsBtn" aria-haspopup="menu" aria-expanded="false" aria-label="الإعدادات" title="الإعدادات">
-            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
-          </button>
-          <div class="gs-menu" id="gsMenu" role="menu" aria-label="الإعدادات">
-            <div class="gs-title">العرض</div>
-            <button class="gs-item" role="menuitemradio" aria-checked="true" data-gs="dark"><span class="gs-ck">✓</span>الوضع الداكن<span class="gs-kbd">⌘D</span></button>
-            <button class="gs-item" role="menuitemradio" aria-checked="false" data-gs="light"><span class="gs-ck">✓</span>الوضع الفاتح</button>
-            <div class="gs-sep"></div>
-            <div class="gs-title">حجم الخط</div>
-            <button class="gs-item" role="menuitem" data-gs="bigger"><span class="gs-ck"></span>تكبير الخط<span class="gs-kbd">+</span></button>
-            <button class="gs-item" role="menuitem" data-gs="smaller"><span class="gs-ck"></span>تصغير الخط<span class="gs-kbd">−</span></button>
-            <div class="gs-sep"></div>
-            <div class="gs-title">التدريب والصوت</div>
-            <button class="gs-item" role="menuitemcheckbox" aria-checked="false" data-gs="ambient"><span class="gs-ck">✓</span>صوت الخلفية<span class="gs-kbd">⌘M</span></button>
-            <button class="gs-item" role="menuitem" disabled><span class="gs-ck"></span>تفعيل الإشعارات (غير متاح هنا)</button>
-          </div>
-        </div>
-        <div class="gs-toast" id="gsToast" role="status" aria-live="polite"></div>
-                <button onclick="window.print()" class="btn-3d px-3 py-2 rounded-xl surface-card border text-xs font-bold">
+<span id="settingsHost" class="inline-flex"></span>
+        <button onclick="window.print()" class="btn-3d px-3 py-2 rounded-xl surface-card border text-xs font-bold">
           🖨️ طباعة
         </button>
         <button onclick="shareViaWhatsApp(false)" class="btn-3d px-3 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold">
@@ -740,6 +698,7 @@
       const AUDIO_CACHE = {};
 
       function playAnswer(ok) {
+        if (window.chemSettings && window.chemSettings.answerSound === false) return;
 
         const src = ok ? 'sounds/correct.wav' : 'sounds/wrong.wav';
 
@@ -865,32 +824,8 @@
   </script>
   <script src="data.js"></script>
   <script src="tips.js?v=1"></script>
+  <script src="settings.js?v=1"></script>
   <script src="app.js?v=3"></script>
-<script>
-(function(){
-  const btn=document.getElementById('gsBtn'), menu=document.getElementById('gsMenu'), wrap=document.getElementById('gsWrap'), toast=document.getElementById('gsToast');
-  let t; function say(m){ toast.textContent=m; toast.classList.add('on'); clearTimeout(t); t=setTimeout(()=>toast.classList.remove('on'),1400); }
-  function open(v){ menu.classList.toggle('open',v); btn.setAttribute('aria-expanded',String(v)); }
-  btn.addEventListener('pointerenter',()=>open(true));
-  wrap.addEventListener('pointerleave',()=>open(false));
-  btn.addEventListener('click',()=>open(!menu.classList.contains('open')));
-  document.addEventListener('keydown',e=>{ if(e.key==='Escape') open(false); });
-  document.addEventListener('pointerdown',e=>{ if(!wrap.contains(e.target)) open(false); });
-  menu.querySelectorAll('[data-gs]').forEach(it=>{
-    it.addEventListener('click',()=>{
-      const k=it.dataset.gs;
-      if(k==='dark'||k==='light'){
-        const wantDark = k==='dark';
-        const isDark = document.documentElement.classList.contains('dark');
-        if(wantDark!==isDark && typeof toggleDarkMode==='function') toggleDarkMode();
-        menu.querySelectorAll('[data-gs="dark"],[data-gs="light"]').forEach(x=>x.setAttribute('aria-checked',String(x.dataset.gs===k)));
-        say(wantDark?'الوضع الداكن':'الوضع الفاتح');
-      } else if(k==='bigger'){ if(typeof changeFontSize==='function') changeFontSize(1); say('تم تكبير الخط'); }
-      else if(k==='smaller'){ if(typeof changeFontSize==='function') changeFontSize(-1); say('تم تصغير الخط'); }
-      else if(k==='ambient'){ const on=it.getAttribute('aria-checked')!=='true'; it.setAttribute('aria-checked',String(on)); say(on?'صوت الخلفية: قيد الاختيار (لم يُطبَّق بعد)':'تم إيقاف صوت الخلفية'); }
-    });
-  });
-})();
-</script>
+
 </body>
 </html>
