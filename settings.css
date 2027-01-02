@@ -1,4 +1,4 @@
-/* ===== الإعدادات: زر + لوحة منبثقة ===== */
+/* ===== الإعدادات: زر + لوحة منبثقة + تأثيرات فورية ===== */
 .set-gear{width:42px;height:42px;display:inline-flex;align-items:center;justify-content:center;border-radius:12px;border:1px solid rgba(148,163,184,.35);background:rgba(255,255,255,.55);color:inherit;cursor:pointer;transition:background .15s,transform .15s}
 .dark .set-gear{background:rgba(15,23,42,.5)}
 .set-gear:hover{background:rgba(148,163,184,.25);transform:rotate(30deg)}
@@ -8,33 +8,60 @@
 
 .set-modal{position:fixed;inset:0;z-index:90;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(2,6,23,.45);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
 .set-modal[hidden]{display:none}
-.set-panel{width:min(520px,100%);max-height:calc(100vh - 32px);overflow:auto;border-radius:20px;padding:0 0 8px;background:rgba(255,255,255,.97);color:#0f172a;border:1px solid rgba(148,163,184,.35);box-shadow:0 30px 60px rgba(2,6,23,.35)}
+.set-panel{width:min(540px,100%);max-height:calc(100vh - 32px);overflow:auto;border-radius:20px;padding:0 0 8px;background:rgba(255,255,255,.98);color:#0f172a;border:1px solid rgba(148,163,184,.35);box-shadow:0 30px 60px rgba(2,6,23,.35)}
 .dark .set-panel{background:rgba(15,23,42,.98);color:#e2e8f0;border-color:rgba(100,116,139,.45)}
 .set-head{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid rgba(148,163,184,.3);position:sticky;top:0;background:inherit;z-index:1}
 .set-head h2{font-size:18px;font-weight:800}
 .set-close{width:36px;height:36px;border-radius:10px;border:0;background:transparent;color:inherit;cursor:pointer;font-size:16px}
 .set-close:hover{background:rgba(148,163,184,.2)}
 .set-sec{padding:12px 20px 4px}
-.set-sec h3{font-size:12px;font-weight:700;color:#64748b;margin:4px 0 6px;letter-spacing:.2px}
+.set-sec h3{font-size:12px;font-weight:700;color:#64748b;margin:4px 0 6px}
 .set-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px dashed rgba(148,163,184,.25);font-size:14px}
 .set-row:last-child{border-bottom:0}
-.set-row select,.set-row input[type="range"]{min-width:180px}
-.set-row select{padding:7px 10px;border-radius:10px;border:1px solid rgba(148,163,184,.45);background:transparent;color:inherit;font:inherit}
+.set-row select,.set-row input[type="range"]{min-width:200px}
+.set-row select{padding:7px 10px;border-radius:10px;border:1px solid rgba(148,163,184,.45);background:transparent;color:inherit;font:inherit;cursor:pointer}
 .set-row select option{color:#0f172a}
 .set-btn{padding:7px 14px;border-radius:10px;border:1px solid rgba(8,145,178,.5);background:rgba(8,145,178,.12);color:inherit;font:inherit;font-weight:700;cursor:pointer}
 .set-btn:hover{background:rgba(8,145,178,.22)}
 .set-note{font-size:12px;color:#64748b;padding:6px 0 10px}
 .set-foot{padding:12px 20px 0;display:flex;justify-content:flex-end}
 .set-switch{position:relative;width:44px;height:24px;flex:none}
-.set-switch input{position:absolute;inset:0;opacity:0;cursor:pointer;margin:0}
+.set-switch input{position:absolute;inset:0;opacity:0;cursor:pointer;margin:0;z-index:1}
 .set-switch span{position:absolute;inset:0;border-radius:999px;background:rgba(148,163,184,.45);transition:background .15s;pointer-events:none}
 .set-switch span::after{content:"";position:absolute;top:3px;right:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:transform .15s;box-shadow:0 1px 3px rgba(0,0,0,.25)}
 .set-switch input:checked + span{background:#0891b2}
 .set-switch input:checked + span::after{transform:translateX(-20px)}
 .set-switch input:focus-visible + span{outline:2px solid #0891b2;outline-offset:2px}
 
-/* تأثيرات الإعدادات على الصفحة */
-html.set-contrast{--contrast-line:#0f172a}
-html.set-contrast .surface-card,html.set-contrast .glass-panel,html.set-contrast .chap-sq{border-width:2px!important}
+/* ---- الخط ---- */
+html[data-font="on"] body{font-family:var(--sample-font)!important}
+
+/* ---- تباعد الأسطر ---- */
+html[data-lh="comfortable"] p,html[data-lh="comfortable"] li,html[data-lh="comfortable"] label,html[data-lh="comfortable"] td{line-height:1.8!important}
+html[data-lh="loose"] p,html[data-lh="loose"] li,html[data-lh="loose"] label,html[data-lh="loose"] td{line-height:2.05!important}
+
+/* ---- خلفية الوضع الداكن / الفاتح ---- */
+html.dark[data-darkbg="deep"] body{background:#050816!important}
+html.dark[data-darkbg="night"] body{background:#0b1a33!important}
+html.dark[data-darkbg="slate"] body{background:#1e293b!important}
+html:not(.dark)[data-lightbg="white"] body{background:#ffffff!important}
+html:not(.dark)[data-lightbg="cream"] body{background:#fbf6ea!important}
+html:not(.dark)[data-lightbg="gray"] body{background:#eef1f5!important}
+
+/* ---- البطاقات: زجاجية أو صلبة ---- */
+html[data-glass="solid"] .glass-panel,html[data-glass="solid"] .surface-card,html[data-glass="solid"] .chap-sq,html[data-glass="solid"] .train-card,html[data-glass="solid"] .cap-card{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background-image:none!important;background-color:#ffffff!important}
+html.dark[data-glass="solid"] .glass-panel,html.dark[data-glass="solid"] .surface-card,html.dark[data-glass="solid"] .chap-sq,html.dark[data-glass="solid"] .train-card,html.dark[data-glass="solid"] .cap-card{background-color:#0f172a!important}
+
+/* ---- التباين ---- */
+html[data-contrast="medium"] .glass-panel,html[data-contrast="medium"] .surface-card,html[data-contrast="medium"] .chap-sq,html[data-contrast="medium"] .train-card,html[data-contrast="medium"] .cap-card{border:1.5px solid rgba(71,85,105,.85)!important}
+html[data-contrast="high"] body{color:#000000!important}
+html.dark[data-contrast="high"] body{color:#ffffff!important}
+html[data-contrast="high"] .glass-panel,html[data-contrast="high"] .surface-card,html[data-contrast="high"] .chap-sq,html[data-contrast="high"] .train-card,html[data-contrast="high"] .cap-card{border:2px solid #0f172a!important}
+html.dark[data-contrast="high"] .glass-panel,html.dark[data-contrast="high"] .surface-card,html.dark[data-contrast="high"] .chap-sq,html.dark[data-contrast="high"] .train-card,html.dark[data-contrast="high"] .cap-card{border-color:#e2e8f0!important}
+html[data-contrast="high"] p,html[data-contrast="high"] li,html[data-contrast="high"] label,html[data-contrast="high"] span{color:inherit}
+
+/* ---- حلقة التركيز ---- */
+html.set-focus :focus-visible{outline:3px solid #f59e0b!important;outline-offset:3px!important}
+
+/* ---- تقليل الحركة ---- */
 html.set-motion-off *,html.set-motion-off *::before,html.set-motion-off *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
-html.set-motion-off #bgFx{display:none!important}

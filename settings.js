@@ -1,83 +1,130 @@
-/* ===== الإعدادات: تخزين وتطبيق ومشغّل صوت خلفية مستمر ===== */
+/* ===== الإعدادات (عينة): تخزين، تطبيق فوري، ومشغّل صوت مستمر ===== */
 (function () {
   'use strict';
   var KEY = 'chemSettings';
   var AMB_DIR = 'sounds/ambient/';
-  var DEFAULTS = { contrast: false, reduceMotion: false, ambient: 'off', volume: 35, answerSound: true, ambientWasOn: false };
+  var DEFAULTS = {
+    theme: 'platform',      // platform | dark | light
+    darkBg: 'deep',         // deep | night | slate
+    lightBg: 'white',       // white | cream | gray
+    textSize: 16,           // 14..20 (يتزامن مع مفتاح الشريط chem_platform_font)
+    lineSpacing: 'normal',  // normal | comfortable | loose
+    glass: 'glass',         // glass | solid
+    bgEffect: true,
+    contrast: 'off',        // off | medium | high
+    focusRing: false,
+    reduceMotion: false,
+    font: 0,                // 0 = كما في المنصة، 1..4 = الخطوط
+    ambient: 'off',
+    volume: 35,
+    timer: 0,               // 0 | 15 | 30 | 60
+    answerSound: true,
+    ambientWasOn: false
+  };
+  var FONTS = { 0: null, 1: "'Cairo', sans-serif", 2: "'Vazirmatn', sans-serif", 3: "'Reem Kufi', sans-serif", 4: "'IBM Plex Sans Arabic', sans-serif" };
 
   function load() {
     try { return Object.assign({}, DEFAULTS, JSON.parse(localStorage.getItem(KEY) || '{}')); }
     catch (e) { return Object.assign({}, DEFAULTS); }
   }
-  function save(s) { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) {} }
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
 
   var S = load();
   window.chemSettings = S;
+  var root = document.documentElement;
 
-  /* ---- صوت الخلفية (عنصر واحد مستمر عبر صفحات المنصة) ---- */
+  /* ---------- الصوت ---------- */
   var audio = new Audio();
   audio.loop = true;
   audio.preload = 'none';
   audio.volume = S.volume / 100;
-  var playing = false;
+  window.__chemAudio = audio;
+  var playing = false, sleepTimer = null;
 
-  function setAmbientSource(name) {
+  function setSource(name) {
+    var was = playing;
     if (name === 'off') { audio.pause(); audio.removeAttribute('src'); audio.load(); playing = false; return; }
-    var wasPlaying = playing;
     audio.src = AMB_DIR + name;
-    if (wasPlaying) audio.play().catch(function () {});
+    if (was) audio.play().catch(function () {});
   }
-  function playAmbient() {
+  function play() {
     if (S.ambient === 'off') return;
-    if (!audio.src) setAmbientSource(S.ambient);
-    audio.play().then(function () { playing = true; syncUI(); }).catch(function () { playing = false; syncUI(); });
+    if (!audio.getAttribute('src')) audio.src = AMB_DIR + S.ambient;
+    audio.play().then(function () { playing = true; armTimer(); syncUI(); }).catch(function () { playing = false; syncUI(); });
   }
-  function pauseAmbient() { audio.pause(); playing = false; syncUI(); }
+  function pause() { audio.pause(); playing = false; clearTimeout(sleepTimer); sleepTimer = null; syncUI(); }
+  function armTimer() {
+    clearTimeout(sleepTimer); sleepTimer = null;
+    if (S.timer > 0 && playing) sleepTimer = setTimeout(pause, S.timer * 60000);
+  }
 
-  /* ---- تطبيق الإعدادات على الصفحة ---- */
+  /* ---------- تطبيق المظهر (فوري) ---------- */
+  function applyTheme() {
+    if (S.theme === 'dark' || S.theme === 'light') {
+      var dark = S.theme === 'dark';
+      root.classList.toggle('dark', dark);
+      try { localStorage.setItem('chem_platform_dark', dark ? '1' : '0'); } catch (e) {}
+    }
+  }
   function applyVisual() {
-    var root = document.documentElement;
-    root.classList.toggle('set-contrast', !!S.contrast);
+    root.style.setProperty('--base-font-size', S.textSize + 'px');
+    if (FONTS[S.font]) { root.style.setProperty('--sample-font', FONTS[S.font]); root.setAttribute('data-font', 'on'); }
+    else { root.style.removeProperty('--sample-font'); root.removeAttribute('data-font'); }
+    root.setAttribute('data-lh', S.lineSpacing);
+    root.setAttribute('data-darkbg', S.darkBg);
+    root.setAttribute('data-lightbg', S.lightBg);
+    root.setAttribute('data-glass', S.glass);
+    root.setAttribute('data-contrast', S.contrast);
+    root.classList.toggle('set-focus', !!S.focusRing);
     root.classList.toggle('set-motion-off', !!S.reduceMotion);
+    var c = document.getElementById('bgFx');
+    if (c) c.style.display = S.bgEffect ? '' : 'none';
+    applyTheme();
   }
 
-  /* ---- واجهة اللوحة ---- */
+  /* نعيد ضبط الوضع عندما يغيّره زر الشريط، ليبقى الإعداد متزامنًا */
+  var origToggle = window.toggleDarkMode;
+  if (typeof origToggle === 'function') {
+    window.toggleDarkMode = function () {
+      origToggle.apply(this, arguments);
+      S.theme = root.classList.contains('dark') ? 'dark' : 'light';
+      save(); syncUI();
+    };
+  }
+  /* حجم الخط: يتزامن مع أزرار الشريط عبر المفتاح نفسه */
+  function setTextSize(px) {
+    S.textSize = px;
+    try { localStorage.setItem('chem_platform_font', px); } catch (e) {}
+    root.style.setProperty('--base-font-size', px + 'px');
+  }
+
+  /* ---------- واجهة اللوحة ---------- */
   var modal, lastFocus;
   function $(sel) { return document.querySelector(sel); }
+
   function syncUI() {
     if (!modal) return;
     modal.querySelectorAll('[data-k]').forEach(function (el) {
       var k = el.getAttribute('data-k');
-      if (k === 'dark') el.checked = document.documentElement.classList.contains('dark');
-      else if (el.type === 'checkbox') el.checked = !!S[k];
-      else if (el.type === 'range') el.value = S[k];
+      if (el.type === 'checkbox') el.checked = !!S[k];
       else el.value = S[k];
     });
-    var t = $('#setAmbToggle');
-    if (t) t.textContent = playing ? 'إيقاف مؤقت' : 'تشغيل';
-    var st = $('#setAmbState');
-    if (st) st.textContent = S.ambient === 'off' ? 'متوقف' : (playing ? 'يعمل' : 'جاهز');
+    var t = $('#setAmbToggle'); if (t) t.textContent = playing ? 'إيقاف مؤقت' : 'تشغيل';
+    var st = $('#setAmbState'); if (st) st.textContent = S.ambient === 'off' ? 'متوقف' : (playing ? 'يعمل' : 'جاهز');
+    var tv = $('#setSizeVal'); if (tv) tv.textContent = S.textSize + 'px';
+    var vv = $('#setVolVal'); if (vv) vv.textContent = S.volume + '%';
   }
 
-  function openPanel() {
-    if (!modal) return;
-    lastFocus = document.activeElement;
-    modal.hidden = false;
-    syncUI();
-    var first = modal.querySelector('button, input, select');
-    if (first) first.focus();
-  }
-  function closePanel() {
-    if (!modal) return;
-    modal.hidden = true;
-    if (lastFocus && lastFocus.focus) lastFocus.focus();
-  }
+  function openPanel() { if (!modal) return; lastFocus = document.activeElement; modal.hidden = false; syncUI(); var f = modal.querySelector('button, input, select'); if (f) f.focus(); }
+  function closePanel() { if (!modal) return; modal.hidden = true; if (lastFocus && lastFocus.focus) lastFocus.focus(); }
 
-  function update(k, v) {
-    S[k] = v;
-    save(S);
-    applyVisual();
+  function sw(k) { return '<span class="set-switch"><input type="checkbox" data-k="' + k + '"><span></span></span>'; }
+  function sel(k, opts) {
+    return '<select data-k="' + k + '">' + opts.map(function (o) { return '<option value="' + o[0] + '">' + o[1] + '</option>'; }).join('') + '</select>';
   }
+  function row(label, control) { return '<div class="set-row"><span>' + label + '</span>' + control + '</div>'; }
+  function sec(title, rows) { return '<div class="set-sec"><h3>' + title + '</h3>' + rows.join('') + '</div>'; }
+  function swRow(label, k) { return '<label class="set-row"><span>' + label + '</span>' + sw(k) + '</label>'; }
 
   function buildModal() {
     modal = document.createElement('div');
@@ -88,35 +135,42 @@
     modal.setAttribute('aria-labelledby', 'setTitle');
     modal.innerHTML =
       '<div class="set-panel">' +
-        '<div class="set-head"><h2 id="setTitle">الإعدادات</h2>' +
-        '<button class="set-close" id="setClose" aria-label="إغلاق">✕</button></div>' +
+        '<div class="set-head"><h2 id="setTitle">الإعدادات</h2><button class="set-close" id="setClose" aria-label="إغلاق">✕</button></div>' +
 
-        '<div class="set-sec"><h3>العرض</h3>' +
-          '<label class="set-row"><span>الوضع الداكن</span>' + sw('dark') + '</label>' +
-          '<label class="set-row"><span>تباين عالٍ للحدود والنصوص</span>' + sw('contrast') + '</label>' +
-        '</div>' +
+        sec('المظهر', [
+          row('الوضع', sel('theme', [['platform', 'كما في المنصة'], ['dark', 'داكن'], ['light', 'فاتح']])),
+          row('خلفية الوضع الداكن', sel('darkBg', [['deep', 'أسود عميق'], ['night', 'أزرق ليلي'], ['slate', 'رمادي فحمي']])),
+          row('خلفية الوضع الفاتح', sel('lightBg', [['white', 'أبيض'], ['cream', 'كريمي'], ['gray', 'رمادي فاتح']])),
+          row('البطاقات', sel('glass', [['glass', 'زجاجية شفافة'], ['solid', 'صلبة واضحة']])),
+          swRow('إظهار الخلفية المتحركة', 'bgEffect')
+        ]) +
 
-        '<div class="set-sec"><h3>الحركة والأداء</h3>' +
-          '<label class="set-row"><span>تقليل الحركة والتأثيرات الخلفية</span>' + sw('reduceMotion') + '</label>' +
-        '</div>' +
+        sec('الخط والقراءة', [
+          row('خط الواجهة', sel('font', [[0, 'كما في المنصة (افتراضي)'], [1, 'خط 1 · Cairo'], [2, 'خط 2 · Vazirmatn'], [3, 'خط 3 · Reem Kufi'], [4, 'خط 4 · IBM Plex Sans Arabic']])),
+          row('حجم النص <b id="setSizeVal">16px</b>', '<input type="range" min="14" max="20" step="1" data-k="textSize">'),
+          row('تباعد الأسطر', sel('lineSpacing', [['normal', 'عادي'], ['comfortable', 'مريح'], ['loose', 'واسع']]))
+        ]) +
 
-        '<div class="set-sec"><h3>صوت الخلفية</h3>' +
-          '<div class="set-row"><span>الصوت</span><select data-k="ambient">' +
-            '<option value="off">بدون صوت</option>' +
-            '<option value="Q1-harp-gentle.wav">قيثارة لطيفة (موصى بها)</option>' +
-            '<option value="Q2-harp-falling-echo.wav">قيثارة هابطة بصدى</option>' +
-            '<option value="Q3-harp-airy.wav">قيثارة هوائية</option>' +
-            '<option value="Q4-harp-warm-base.wav">قيثارة بقاعدة عميقة</option>' +
-          '</select></div>' +
-          '<div class="set-row"><span>مستوى الصوت</span><input type="range" min="0" max="100" step="1" data-k="volume"></div>' +
-          '<div class="set-row"><span>الحالة: <b id="setAmbState">متوقف</b></span>' +
-            '<button class="set-btn" id="setAmbToggle" type="button">تشغيل</button></div>' +
-          '<p class="set-note">يستمر الصوت أثناء التنقل بين صفحات المنصة، ويبدأ بعد أول نقرة لأن المتصفح يمنع التشغيل التلقائي.</p>' +
-        '</div>' +
+        sec('التباين والتركيز', [
+          row('تباين الحدود والنصوص', sel('contrast', [['off', 'عادي'], ['medium', 'متوسط'], ['high', 'عالٍ']])),
+          swRow('إبراز حلقة التركيز للوحة المفاتيح', 'focusRing')
+        ]) +
 
-        '<div class="set-sec"><h3>التدريب</h3>' +
-          '<label class="set-row"><span>صوت الإجابة الصحيحة والخاطئة</span>' + sw('answerSound') + '</label>' +
-        '</div>' +
+        sec('الحركة والأداء', [
+          swRow('تقليل الحركة والتأثيرات', 'reduceMotion')
+        ]) +
+
+        sec('صوت الخلفية', [
+          row('الصوت', sel('ambient', [['off', 'بدون صوت'], ['Q1-harp-gentle.wav', 'صوت 1 (موصى به)'], ['Q2-harp-falling-echo.wav', 'صوت 2'], ['Q3-harp-airy.wav', 'صوت 3'], ['Q4-harp-warm-base.wav', 'صوت 4']])),
+          row('مستوى الصوت <b id="setVolVal">35%</b>', '<input type="range" min="0" max="100" step="1" data-k="volume">'),
+          row('إيقاف تلقائي بعد', sel('timer', [[0, 'لا يتوقف'], [15, '15 دقيقة'], [30, '30 دقيقة'], [60, '60 دقيقة']])),
+          '<div class="set-row"><span>الحالة: <b id="setAmbState">متوقف</b></span><button class="set-btn" id="setAmbToggle" type="button">تشغيل</button></div>',
+          '<p class="set-note">يستمر الصوت بين صفحات المنصة، ويبدأ بعد أول نقرة لأن المتصفح يمنع التشغيل التلقائي.</p>'
+        ]) +
+
+        sec('التدريب', [
+          swRow('صوت الإجابة الصحيحة والخاطئة', 'answerSound')
+        ]) +
 
         '<div class="set-foot"><button class="set-btn" id="setReset" type="button">إعادة الضبط</button></div>' +
       '</div>';
@@ -124,69 +178,59 @@
 
     modal.addEventListener('click', function (e) { if (e.target === modal) closePanel(); });
     $('#setClose').addEventListener('click', closePanel);
-    $('#setReset').addEventListener('click', function () {
-      S = Object.assign({}, DEFAULTS); save(S); window.chemSettings = S;
-      setAmbientSource('off'); audio.volume = S.volume / 100; applyVisual(); syncUI();
-    });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && modal && !modal.hidden) closePanel(); });
+
     $('#setAmbToggle').addEventListener('click', function () {
-      if (playing) { pauseAmbient(); update('ambientWasOn', false); }
-      else { if (S.ambient === 'off') { S.ambient = 'Q1-harp-gentle.wav'; save(S); } setAmbientSource(S.ambient); playAmbient(); update('ambientWasOn', true); }
-      syncUI();
+      if (playing) { pause(); S.ambientWasOn = false; }
+      else { if (S.ambient === 'off') { S.ambient = 'Q1-harp-gentle.wav'; } setSource(S.ambient); play(); S.ambientWasOn = true; }
+      save(); syncUI();
     });
+    $('#setReset').addEventListener('click', function () {
+      S = Object.assign({}, DEFAULTS); window.chemSettings = S; save();
+      setSource('off'); audio.volume = S.volume / 100;
+      setTextSize(S.textSize); applyVisual(); syncUI();
+    });
+
     modal.querySelectorAll('[data-k]').forEach(function (el) {
-      el.addEventListener('change', function () {
+      el.addEventListener(el.type === 'range' ? 'input' : 'change', function () {
         var k = el.getAttribute('data-k');
+        var v = el.type === 'checkbox' ? el.checked : el.value;
+        if (k === 'font' || k === 'timer' || k === 'textSize' || k === 'volume') v = Number(v);
+        S[k] = v;
         if (k === 'ambient') {
-          update('ambient', el.value);
-          if (el.value === 'off') { setAmbientSource('off'); update('ambientWasOn', false); }
-          else { setAmbientSource(el.value); if (playing || S.ambientWasOn) playAmbient(); }
-          syncUI();
-        } else if (k === 'volume') {
-          audio.volume = Number(el.value) / 100; update('volume', Number(el.value));
-        } else if (k === 'dark') {
-          var want = el.checked, isDark = document.documentElement.classList.contains('dark');
-          if (want !== isDark && typeof window.toggleDarkMode === 'function') window.toggleDarkMode();
-          syncUI();
-        } else if (el.type === 'checkbox') {
-          update(k, el.checked);
+          if (v === 'off') { setSource('off'); S.ambientWasOn = false; }
+          else { setSource(v); if (playing || S.ambientWasOn) play(); }
         }
+        if (k === 'volume') audio.volume = v / 100;
+        if (k === 'timer') armTimer();
+        if (k === 'textSize') setTextSize(v);
+        if (k === 'theme' || k === 'darkBg' || k === 'lightBg' || k === 'glass' || k === 'bgEffect' || k === 'contrast' || k === 'focusRing' || k === 'reduceMotion' || k === 'font' || k === 'lineSpacing') applyVisual();
+        save(); syncUI();
       });
     });
-    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && modal && !modal.hidden) closePanel(); });
-  }
-  function sw(k) {
-    return '<span class="set-switch"><input type="checkbox" data-k="' + k + '"><span></span></span>';
   }
 
-  /* ---- أزرار الإعدادات ---- */
+  /* ---------- أزرار الإعدادات ---------- */
   var GEAR = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>';
 
   function mountGears() {
-    // زر في الشريط العلوي (يُضاف بجانب زر الطباعة)
     var host = document.getElementById('settingsHost');
     if (host) host.innerHTML = '<button class="set-gear" type="button" aria-label="الإعدادات" title="الإعدادات" data-open-settings>' + GEAR + '</button>';
-    // زر ثابت في واجهة الدخول
     var wel = document.getElementById('welcomeOverlay');
     if (wel) {
       var b = document.createElement('button');
-      b.className = 'set-gear set-gear-fixed';
-      b.type = 'button';
-      b.setAttribute('aria-label', 'الإعدادات');
-      b.title = 'الإعدادات';
-      b.setAttribute('data-open-settings', '');
-      b.innerHTML = GEAR;
+      b.className = 'set-gear set-gear-fixed'; b.type = 'button';
+      b.setAttribute('aria-label', 'الإعدادات'); b.title = 'الإعدادات';
+      b.setAttribute('data-open-settings', ''); b.innerHTML = GEAR;
       wel.appendChild(b);
     }
-    document.querySelectorAll('[data-open-settings]').forEach(function (el) {
-      el.addEventListener('click', openPanel);
-    });
+    document.querySelectorAll('[data-open-settings]').forEach(function (el) { el.addEventListener('click', openPanel); });
   }
 
-  /* أول نقرة تُشغّل الصوت إن كان مفعّلًا قبل الإغلاق */
   function resumeOnFirstGesture() {
     var once = function () {
       document.removeEventListener('pointerdown', once, true);
-      if (S.ambientWasOn && S.ambient !== 'off') { setAmbientSource(S.ambient); playAmbient(); }
+      if (S.ambientWasOn && S.ambient !== 'off') { setSource(S.ambient); play(); }
     };
     document.addEventListener('pointerdown', once, true);
   }
@@ -195,11 +239,11 @@
     applyVisual();
     buildModal();
     mountGears();
-    setAmbientSource(S.ambient);
+    setSource(S.ambient);
     audio.volume = S.volume / 100;
     resumeOnFirstGesture();
     audio.addEventListener('pause', function () { playing = false; syncUI(); });
-    audio.addEventListener('play', function () { playing = true; syncUI(); });
+    audio.addEventListener('play', function () { playing = true; armTimer(); syncUI(); });
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
