@@ -1066,3 +1066,12 @@ html:not(.dark) main .glass-panel { background: rgba(255, 255, 255, 0.45) !impor
   100% { box-shadow: 0 0 0 12px transparent; transform: scale(1); }
 }
 @media (prefers-reduced-motion: reduce) { .fx-hit { animation: none; } }
+
+/* Approved training legend fix and lighter glass (sample-pro / sample-b) */
+#trainingView .lg { display:inline-grid; place-items:center; min-width:20px; height:20px; padding:0 5px; border-radius:6px; font-weight:800; font-size:12px; vertical-align:middle; }
+#trainingView .lg.cur { position:relative; padding-bottom:3px; }
+#trainingView .lg.cur::after { bottom:-4px; }
+.legend-hint { color:#64748b; font-size:12px; }
+.glass-panel, .surface-card, .chap-sq, .train-card, .cap-card { backdrop-filter: blur(8px) !important; -webkit-backdrop-filter: blur(8px) !important; }
+@media (max-width: 640px) { * { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; } }
+.chap-row { gap: 14px; }
