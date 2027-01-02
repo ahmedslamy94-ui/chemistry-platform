@@ -65,3 +65,19 @@ html.set-focus :focus-visible{outline:3px solid #f59e0b!important;outline-offset
 
 /* ---- تقليل الحركة ---- */
 html.set-motion-off *,html.set-motion-off *::before,html.set-motion-off *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+
+.set-search{padding:12px 20px 0}
+.set-search input{width:100%;padding:9px 12px;border-radius:10px;border:1px solid rgba(148,163,184,.45);background:transparent;color:inherit;font:inherit}
+
+
+/* B: لوحة بيضاء صلبة، أقسام بخلفية خفيفة، مفاتيح خضراء */
+html[data-sv="b"] .set-panel{background:#ffffff;color:#0f172a;border:2px solid #0f172a;border-radius:16px;box-shadow:none}
+html.dark[data-sv="b"] .set-panel{background:#0b1220;color:#e2e8f0;border-color:#e2e8f0}
+html[data-sv="b"] .set-sec{background:rgba(148,163,184,.1);margin:10px 14px;border-radius:14px;padding:6px 16px}
+html[data-sv="b"] .set-sec h3{font-size:13px;font-weight:800;color:#0f172a}
+html.dark[data-sv="b"] .set-sec h3{color:#e2e8f0}
+html[data-sv="b"] .set-switch span{background:#cbd5e1}
+html[data-sv="b"] .set-switch input:checked + span{background:#16a34a}
+html[data-sv="b"] .set-gear{border-radius:999px;background:#0f172a;color:#ffffff;border:0}
+html.dark[data-sv="b"] .set-gear{background:#e2e8f0;color:#0b1220}
+

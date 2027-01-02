@@ -136,6 +136,7 @@
     modal.innerHTML =
       '<div class="set-panel">' +
         '<div class="set-head"><h2 id="setTitle">الإعدادات</h2><button class="set-close" id="setClose" aria-label="إغلاق">✕</button></div>' +
+        '<div class="set-search"><input type="search" id="setFilter" placeholder="ابحث في الإعدادات…" aria-label="بحث في الإعدادات"></div>' +
 
         sec('المظهر', [
           row('الوضع', sel('theme', [['platform', 'كما في المنصة'], ['dark', 'داكن'], ['light', 'فاتح']])),
@@ -178,6 +179,18 @@
 
     modal.addEventListener('click', function (e) { if (e.target === modal) closePanel(); });
     $('#setClose').addEventListener('click', closePanel);
+    $('#setFilter').addEventListener('input', function () {
+      var q = this.value.trim();
+      modal.querySelectorAll('.set-sec').forEach(function (sec) {
+        var any = false;
+        sec.querySelectorAll('.set-row').forEach(function (r) {
+          var hit = !q || r.textContent.indexOf(q) !== -1;
+          r.style.display = hit ? '' : 'none';
+          if (hit) any = true;
+        });
+        sec.style.display = any ? '' : 'none';
+      });
+    });
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && modal && !modal.hidden) closePanel(); });
 
     $('#setAmbToggle').addEventListener('click', function () {
