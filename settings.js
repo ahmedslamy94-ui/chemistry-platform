@@ -48,7 +48,9 @@
   function setSource(name) {
     var was = playing;
     if (name === 'off') { audio.pause(); audio.removeAttribute('src'); audio.load(); playing = false; return; }
-    audio.src = AMB_DIR + name;
+    var full = AMB_DIR + name;
+    /* لا نعيد تعيين المصدر إذا كان هو نفسه، لأن إعادة التعيين تلغي تشغيلًا جاريًا */
+    if (audio.getAttribute('src') !== full) audio.src = full;
     if (was) audio.play().catch(function () {});
   }
   function play() {
@@ -342,11 +344,18 @@
   function playUI(name) {
     if (!name || name === 'off' || !UI[name]) return;
     var a = new Audio(UI[name]);
-    a.volume = Math.min(1, S.volume / 100);
+    a.volume = Math.min(1, Math.max(0.5, S.volume / 100)); // حد أدنى حتى تُسمع النقرات القصيرة
     a.play().catch(function () {});
   }
   document.addEventListener('click', function (e) {
-    if (e.target.closest && e.target.closest('button,a,.chap-sq,[role="button"]')) playUI(S.clickSound);
+    var t = e.target;
+    if (!t || !t.closest) return;
+    if (t.closest('button,a,.chap-sq,[role="button"],label,summary,select,[role="option"]')) playUI(S.clickSound);
+  }, true);
+  /* اختيار خيار من قائمة منسدلة أو تغيير منزلق يُصدر نقرة أيضًا */
+  document.addEventListener('change', function (e) {
+    var t = e.target;
+    if (t && (t.tagName === 'SELECT' || (t.tagName === 'INPUT' && t.type === 'range'))) playUI(S.clickSound);
   }, true);
   document.addEventListener('keydown', function (e) {
     if (['Tab', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].indexOf(e.key) !== -1) playUI(S.navSound);
