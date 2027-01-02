@@ -20,7 +20,7 @@
     timer: 0,               // 0 | 15 | 30 | 60
     answerSound: true,
     focusStyle: 'ring',     // ring | dashed | glow | thick | none
-    highlightStyle: 'underline', // underline | bar | tint | none
+    readTrack: 'line',      // off | line | para | word | underline | ruler | dim (الموصى به: شريط السطر)
     navSound: 'off',        // off | nav1 | nav2 | nav3
     clickSound: 'off',      // off | click1 | click2 | click3
     ambientWasOn: false
@@ -82,20 +82,23 @@
     root.classList.toggle('set-focus', !!S.focusRing);
     root.classList.toggle('set-motion-off', !!S.reduceMotion);
     root.setAttribute('data-focus', S.focusStyle);
-    root.setAttribute('data-hl', S.highlightStyle);
+    setReadTrack();
     var c = document.getElementById('bgFx');
     if (c) c.style.display = S.bgEffect ? '' : 'none';
     applyTheme();
   }
 
-  /* نعيد ضبط الوضع عندما يغيّره زر الشريط، ليبقى الإعداد متزامنًا */
-  var origToggle = window.toggleDarkMode;
-  if (typeof origToggle === 'function') {
+  /* نعيد ضبط الوضع عندما يغيّره زر الشريط، ليبقى الإعداد متزامنًا.
+     app.js يُحمَّل بعد هذا الملف، لذلك نركّب الغلاف عند init() */
+  function wrapHeaderToggle() {
+    var origToggle = window.toggleDarkMode;
+    if (typeof origToggle !== 'function' || origToggle.__chemWrapped) return;
     window.toggleDarkMode = function () {
       origToggle.apply(this, arguments);
       S.theme = root.classList.contains('dark') ? 'dark' : 'light';
       save(); syncUI();
     };
+    window.toggleDarkMode.__chemWrapped = true;
   }
   /* حجم الخط: يتزامن مع أزرار الشريط عبر المفتاح نفسه */
   function setTextSize(px) {
@@ -176,8 +179,8 @@
         ]) +
 
         sec('التمييز والأصوات', [
-          row('مؤشر التمييز (لوحة المفاتيح)', sel('focusStyle', [['ring', 'حلقة متصلة (موصى به)'], ['dashed', 'حلقة متقطعة'], ['glow', 'توهج ناعم'], ['thick', 'إطار سميك برتقالي'], ['none', 'بدون (غير مُوصى به)']])),
-          row('خط التمييز (عند المرور)', sel('highlightStyle', [['underline', 'خط سفلي (موصى به)'], ['bar', 'شريط جانبي'], ['tint', 'تظليل خفيف'], ['none', 'بدون']])),
+          row('مؤشر التمييز (لوحة المفاتيح)', sel('focusStyle', [['ring', 'حلقة متصلة (موصى به)'], ['dashed', 'حلقة متقطعة'], ['glow', 'توهج ناعم'], ['thick', 'إطار سميك برتقالي'], ['none', 'بدون']])),
+          row('تتبع القراءة (عند الإشارة)', sel('readTrack', [['off', 'بدون'], ['line', 'شريط السطر (موصى به)'], ['para', 'تظليل الفقرة'], ['word', 'تظليل الكلمة'], ['underline', 'خط تحت الكلمة'], ['ruler', 'مسطرة القراءة'], ['dim', 'تعتيم بقية الفقرات']])),
           row('صوت التنقل', sel('navSound', [['off', 'بدون'], ['nav1', 'نقرة خفيفة'], ['nav2', 'نبضة خشبية'], ['nav3', 'جرس هادئ']])),
           row('صوت النقر', sel('clickSound', [['off', 'بدون'], ['click1', 'نقرة ناعمة'], ['click2', 'ضغطة خفيفة'], ['click3', 'نقرة لامعة']]))
         ]) +
@@ -230,7 +233,7 @@
         if (k === 'volume') audio.volume = v / 100;
         if (k === 'timer') armTimer();
         if (k === 'textSize') setTextSize(v);
-        if (k === 'theme' || k === 'darkBg' || k === 'lightBg' || k === 'glass' || k === 'bgEffect' || k === 'contrast' || k === 'focusRing' || k === 'reduceMotion' || k === 'font' || k === 'lineSpacing' || k === 'focusStyle' || k === 'highlightStyle') applyVisual();
+        if (k === 'theme' || k === 'darkBg' || k === 'lightBg' || k === 'glass' || k === 'bgEffect' || k === 'contrast' || k === 'focusRing' || k === 'reduceMotion' || k === 'font' || k === 'lineSpacing' || k === 'focusStyle' || k === 'readTrack') applyVisual();
         save(); syncUI();
       });
     });
@@ -262,6 +265,7 @@
   }
 
   function init() {
+    wrapHeaderToggle();
     applyVisual();
     buildModal();
     mountGears();
@@ -271,6 +275,66 @@
     audio.addEventListener('pause', function () { playing = false; syncUI(); });
     audio.addEventListener('play', function () { playing = true; armTimer(); syncUI(); });
   }
+
+  /* ---------- تتبع القراءة ---------- */
+  var rtRuler = null, rtCur = null, rtBand = null, rtRaf = 0, rtX = 0, rtY = 0;
+  var RT_SEL = 'main p, main li, main h2, main h3, main h4';
+  function rtClear() {
+    if (rtCur) rtCur.classList.remove('rt-cur'); rtCur = null;
+    if (rtBand) { rtBand.remove(); rtBand = null; }
+    if (rtRuler) rtRuler.style.display = 'none';
+    if (window.CSS && CSS.highlights) { CSS.highlights.delete('rt-word'); CSS.highlights.delete('rt-under'); }
+  }
+  function setReadTrack() {
+    rtClear();
+    document.body.classList.toggle('rt-dim', S.readTrack === 'dim');
+    if (S.readTrack === 'ruler' && !rtRuler) {
+      rtRuler = document.createElement('div'); rtRuler.className = 'rt-ruler'; rtRuler.style.display = 'none';
+      document.body.appendChild(rtRuler);
+    }
+  }
+  function wordRangeAt(x, y) {
+    var r = document.caretRangeFromPoint && document.caretRangeFromPoint(x, y);
+    if (!r || r.startContainer.nodeType !== 3) return null;
+    var node = r.startContainer, t = node.textContent, i = r.startOffset;
+    var a = i, b = i;
+    while (a > 0 && /[\u0600-\u06FFA-Za-z0-9]/.test(t[a - 1])) a--;
+    while (b < t.length && /[\u0600-\u06FFA-Za-z0-9]/.test(t[b])) b++;
+    if (a === b) return null;
+    var rg = document.createRange(); rg.setStart(node, a); rg.setEnd(node, b); return rg;
+  }
+  function rtMove() {
+    rtRaf = 0;
+    var m = S.readTrack;
+    if (m === 'off') return;
+    var el = document.elementFromPoint(rtX, rtY);
+    var target = el && el.closest ? el.closest(RT_SEL) : null;
+    if (m === 'ruler' && rtRuler) { rtRuler.style.display = 'block'; rtRuler.style.top = (rtY - 17) + 'px'; }
+    if (m === 'para' || m === 'dim') {
+      if (rtCur !== target) { if (rtCur) rtCur.classList.remove('rt-cur'); rtCur = target; if (rtCur) rtCur.classList.add('rt-cur'); }
+    }
+    if (m === 'line') {
+      var cr = document.caretRangeFromPoint && document.caretRangeFromPoint(rtX, rtY);
+      if (cr && target) {
+        var rect = cr.getClientRects()[0] || cr.startContainer.parentElement.getBoundingClientRect();
+        if (!rtBand) { rtBand = document.createElement('div'); rtBand.className = 'rt-band'; document.body.appendChild(rtBand); }
+        rtBand.style.top = rect.top + 'px'; rtBand.style.height = rect.height + 'px';
+        var pr = target.getBoundingClientRect();
+        rtBand.style.left = pr.left + 'px'; rtBand.style.width = pr.width + 'px';
+      } else if (rtBand) { rtBand.remove(); rtBand = null; }
+    }
+    if ((m === 'word' || m === 'underline') && window.CSS && CSS.highlights) {
+      var rg = target ? wordRangeAt(rtX, rtY) : null;
+      var name = m === 'word' ? 'rt-word' : 'rt-under';
+      CSS.highlights.delete(m === 'word' ? 'rt-under' : 'rt-word');
+      if (rg) CSS.highlights.set(name, new Highlight(rg)); else CSS.highlights.delete(name);
+    }
+  }
+  document.addEventListener('pointermove', function (e) {
+    rtX = e.clientX; rtY = e.clientY;
+    if (!rtRaf) rtRaf = requestAnimationFrame(rtMove);
+  }, { passive: true });
+  document.addEventListener('scroll', function () { if (S.readTrack === 'ruler' && rtRuler) rtRuler.style.display = 'none'; }, { passive: true, capture: true });
 
   /* ---------- أصوات التنقل والنقر ---------- */
   var UI = { nav1: 'sounds/ui/nav1-soft-tick.wav', nav2: 'sounds/ui/nav2-wood-blip.wav', nav3: 'sounds/ui/nav3-soft-bell.wav',
