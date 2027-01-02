@@ -1017,8 +1017,14 @@ html.dark .train-glass { color: #67e8f9; background: linear-gradient(135deg, rgb
 #trainingView .ch-card { border-top: 5px solid var(--c, #0284c7); background: var(--soft, #f0f9ff) !important; }
 #trainingView .ch-card .bar > i { background: var(--c, #0284c7); }
 #trainingView .t-q { animation: tQ .7s ease-out both; }
-#trainingView [data-tip]::after { content: attr(data-tip); position: absolute; bottom: 125%; left: 50%; transform: translateX(-50%) translateY(6px); opacity: 0; white-space: nowrap; background: #0f172a; color: #fff; font: 700 11px 'Mada', sans-serif; padding: 3px 7px; border-radius: 6px; pointer-events: none; transition: opacity .15s, transform .15s; }
-#trainingView [data-tip]:hover::after { opacity: 1; transform: translateX(-50%) translateY(0); }
+/* Icon explanations (tips.js): appear after 0.3 s, hide after 2 s. */
+.ptip { position: fixed; z-index: 9999; transform: translate(-50%, -100%) translateY(6px); max-width: min(260px, calc(100vw - 24px)); background: #0f172a; color: #fff; font: 700 12px/1.6 'Mada', 'Cairo', sans-serif; padding: 7px 11px; border-radius: 10px; box-shadow: 0 8px 22px rgba(15, 23, 42, .25); text-align: center; pointer-events: none; opacity: 0; transition: opacity .2s ease, transform .2s ease; }
+.ptip.below { transform: translate(-50%, 0) translateY(-6px); }
+.ptip.on { opacity: 1; transform: translate(-50%, -100%); }
+.ptip.on.below { transform: translate(-50%, 0); }
+@keyframes tipTwoSeconds { 0%, 13% { opacity: 0; } 14%, 87% { opacity: 1; } 100% { opacity: 0; } }
+.chap-sq:hover .chap-pop, .chap-sq:focus-visible .chap-pop, .cap-card:hover .cap-pop, .cap-card:focus-visible .cap-pop { animation: tipTwoSeconds 2.3s linear forwards; }
+@media (prefers-reduced-motion: reduce) { .ptip { transition: none; } }
 #trainingView .dock { animation: dockUp .6s ease-out both; }
 #trainingView .dock button { position: relative; transition: transform .18s cubic-bezier(.2,.8,.2,1); }
 #trainingView .dock button:hover:not(:disabled) { transform: translateY(-4px) scale(1.08); }
